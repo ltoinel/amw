@@ -54,7 +54,7 @@ services:
   redis:
     # Pinned by digest (8.10.3) so that a rebuilt tag cannot change the server behind the
     # cache; same image as the CI end-to-end tests
-    image: redis:8-alpine@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3
+    image: redis:8-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
     container_name: redis
     # REDIS_PASSWORD comes from the same .env as AMW's, which reads it as Redis.password
     env_file:
