@@ -2,6 +2,8 @@
 
 # Script de test pour vérifier le démarrage de l'image Docker AMW
 # Ce script doit être exécuté sur un système avec Docker installé
+#
+# --no-build : teste l'image amw:test déjà construite (CI), sans la reconstruire
 
 set -e
 
@@ -26,15 +28,17 @@ if ! command -v docker &> /dev/null; then
 fi
 
 # Build the image
-echo -e "${YELLOW}📦 Building Docker image...${NC}"
-cd "$(dirname "$0")/../docker"
-docker build -f Dockerfile -t amw:test ..
-
-if [ $? -eq 0 ]; then
-    echo -e "${GREEN}✓ Image built successfully${NC}"
+if [ "${1:-}" = "--no-build" ]; then
+    echo -e "${BLUE}ℹ️  Using the existing amw:test image${NC}"
 else
-    echo -e "${RED}✗ Image build failed${NC}"
-    exit 1
+    echo -e "${YELLOW}📦 Building Docker image...${NC}"
+    cd "$(dirname "$0")/../docker"
+    if docker build -f Dockerfile -t amw:test ..; then
+        echo -e "${GREEN}✓ Image built successfully${NC}"
+    else
+        echo -e "${RED}✗ Image build failed${NC}"
+        exit 1
+    fi
 fi
 
 # Start a test container
@@ -77,7 +81,6 @@ echo ""
 # Test the health endpoint
 echo ""
 echo -e "${YELLOW}🔍 Testing health endpoint...${NC}"
-sleep 5  # Give extra time for server to fully start
 
 HEALTH_RESPONSE=$(curl -s -w "\n%{http_code}" http://localhost:9080/item/health)
 HTTP_CODE=$(echo "$HEALTH_RESPONSE" | tail -n 1)
@@ -108,6 +111,9 @@ if [ "$HTTP_CODE" = "200" ]; then
     echo -e "${GREEN}✓ Widget size: ${SIZE} bytes${NC}"
 else
     echo -e "${RED}✗ Widget.js endpoint returned ${HTTP_CODE}${NC}"
+    docker logs amw-test
+    docker rm -f amw-test
+    exit 1
 fi
 
 # Show container info

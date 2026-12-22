@@ -5,7 +5,7 @@ default; jobs that publish request only the permissions they need.
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| [`ci.yml`](https://github.com/ltoinel/amw/blob/develop/.github/workflows/ci.yml) | push and PR to `main` / `develop` | Quality gate (below) |
+| [`ci.yml`](https://github.com/ltoinel/amw/blob/develop/.github/workflows/ci.yml) | push and PR to `main` / `develop`, daily, manual | Quality gate (below) |
 | [`dependency-review.yml`](https://github.com/ltoinel/amw/blob/develop/.github/workflows/dependency-review.yml) | PR to `main` / `develop` | Blocks new dependencies with high/critical vulnerabilities or a GPL/AGPL license |
 | [`docs.yml`](https://github.com/ltoinel/amw/blob/develop/.github/workflows/docs.yml) | PR touching the docs, push to `develop`, manual | Builds and publishes this site and the coverage badge |
 | [`release.yml`](https://github.com/ltoinel/amw/blob/develop/.github/workflows/release.yml) | tag `v*.*.*`, manual | Publishes Docker images, npm package and GitHub release: see [Release process](release.md) |
@@ -47,10 +47,14 @@ Check workflow changes locally with [actionlint](https://github.com/rhysd/action
 | Job | Steps |
 |---|---|
 | 🧪 Tests & Linting | `npm ci`, `npm run lint`, `npm run build`, `npm run test:ci` (coverage thresholds enforced, Jest for the server and Vitest for the admin portal), coverage summary and report artifact |
-| 🔒 Security Audit | `npm audit --audit-level high` |
-| 🐳 Docker Build Test | builds `docker/Dockerfile`, runs `scripts/test-docker.sh` (container start and health check, read-only and without capabilities) and scans the image with Trivy (fails on fixable high/critical vulnerabilities) |
-| 🌐 End-to-End Tests | with a Redis service: `npm run test:e2e`, then `npx playwright install --with-deps chromium` and `npm run test:e2e:browser`; Playwright traces uploaded on failure |
+| 🔒 Security Audit | `npm audit --audit-level high` on the lockfiles of the server and of the admin portal, nothing installed |
+| 🐳 Docker Build Test | builds `docker/Dockerfile`, runs `scripts/test-docker.sh --no-build` on that image (container start and health check, read-only and without capabilities) and scans the image with Trivy (fails on fixable high/critical vulnerabilities) |
+| 🌐 End-to-End Tests | with a Redis service: `npm run test:e2e`, then `npx playwright install --only-shell chromium` and `npm run test:e2e:browser`; Playwright traces uploaded on failure |
 | ✅ Quality Gate | fails unless the four jobs above succeeded |
+
+The daily run (04:17 UTC, on `develop`) finds the advisories published since the last commit,
+in the dependencies and in the image, before they turn an unrelated pull request red. GitHub
+notifies its failure by email to the last person who changed the schedule.
 
 A pull request is merged only when the quality gate is green. See
 [Tests & quality](testing.md) to run the same checks locally.
