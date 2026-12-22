@@ -535,7 +535,7 @@ describe('GET /widget.js', () => {
       expect(res.text).toContain('window.AMW_EFFECT="fade";');
       const line = res.text.split('\n').find(row => row.startsWith('window.AMW_SITE_SETTINGS='))!;
       expect(JSON.parse(line.slice('window.AMW_SITE_SETTINGS='.length, -1))).toEqual({
-        'shop.example': { AMW_STUFFING: { count: 2, containerId: 'post' }, AMW_DEFAULT_THEME: 'outdoor', AMW_THEMES: null },
+        'shop.example': { AMW_STUFFING: { count: 2, containerId: 'post' }, AMW_ROTATE: null, AMW_DEFAULT_THEME: 'outdoor', AMW_THEMES: null },
       });
     });
   });
@@ -592,6 +592,26 @@ describe('GET /widget.js', () => {
         : null);
       const res = await request(createApp({ 'Server.projectDir': projectDir, 'Redis.enabled': true })).get('/amw/widget.js');
       expect(res.text).toBe('window.AmwWidget = {};');
+    });
+  });
+
+  describe('with custom products', () => {
+    afterEach(() => mockRedis.get.mockResolvedValue(null));
+
+    const LIST = ['B0CHOSEN01', 'B0CHOSEN02'];
+    const weights = (manual: number) => ({ recommendation: 0, popular: 100 - manual, manual, deals: 0 });
+    it.each([
+      ['the custom list', { mode: 'manual', products: LIST }, true],
+      ['a share of the custom list', { mode: 'mix', products: LIST, weights: weights(40) }, true],
+      ['a mix without the custom list', { mode: 'mix', products: LIST, weights: weights(0) }, false],
+      ['another source', { mode: 'popular', products: LIST }, false],
+      ['a single product', { mode: 'manual', products: ['B0CHOSEN01'] }, false],
+    ])('asks for a draw per page view only when there is one to make: %s', async (_name, stuffing, rotates) => {
+      const projectDir = createProjectDir('window.AmwWidget = {};');
+      mockRedis.get.mockImplementation(async (key: string) => key === 'amw:settings:stuffing'
+        ? JSON.stringify({ enabled: true, count: 1, containerId: 'article', wordsPerCard: 0, sites: {}, ...stuffing }) : null);
+      const res = await request(createApp({ 'Server.projectDir': projectDir, 'Redis.enabled': true })).get('/amw/widget.js');
+      expect(res.text.includes('window.AMW_ROTATE=true;')).toBe(rotates);
     });
   });
 
@@ -1009,6 +1029,10 @@ describe('GET /product with a slot', () => {
 
   it.each(['5', 'a', '-1', '1.5'])('rejects the slot %s', async slot => {
     expect((await request(createApp()).get(`/amw/product?page=${HASH}&slot=${slot}`)).status).toBe(400);
+  });
+
+  it.each(['100', 'a', '-1', '1.5'])('rejects the draw %s', async draw => {
+    expect((await request(createApp()).get(`/amw/product?page=${HASH}&draw=${draw}`)).status).toBe(400);
   });
 
   it('never generates more products than the settings allow', async () => {

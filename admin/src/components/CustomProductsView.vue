@@ -16,11 +16,11 @@ const priceTime = (timestamp?: number) => (timestamp ? new Date(timestamp).toLoc
 const MAX_PRODUCTS = 20;
 // What the list does depends on the source of the Stuffing cards
 const USES: Record<string, string> = {
-  manual: 'The Stuffing cards show these products: the first card the first one, the second card the second one, and so on.',
+  manual: 'The Stuffing cards draw these products at random, whatever their order: those with the best click-through rate come more often.',
   popular: 'The Stuffing cards show them after the most clicked products of the site, while it has too few clicks.',
-  recommendation: 'A Stuffing card without a product chosen by the AI for its page shows these, in order, then the most clicked products of the site.',
+  recommendation: 'A Stuffing card without a product chosen by the AI for its page shows these, then the most clicked products of the site.',
   deals: 'The Stuffing cards show the best deals: this list is kept for when you choose another source.',
-  mix: 'The cards drawn from the custom list show these products in order; the other sources show them when they have none.'
+  mix: 'The cards of the custom list draw these products at random, those with the best click-through rate more often; the other sources show them when they have none.'
 };
 
 const stuffing = ref<Stuffing | null>(null);

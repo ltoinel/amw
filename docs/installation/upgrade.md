@@ -3,6 +3,14 @@
 Read the [release notes](https://github.com/ltoinel/amw/releases) first: breaking
 changes are flagged there (Conventional Commits `!` / `BREAKING CHANGE`).
 
+## Upgrading to 5.11
+
+- **Custom products drawn at random**: the cards no longer show the first products of the custom
+  list on every page. Each page view draws them, and the products with the best click-through rate
+  over the last 30 days come more and more often. The order of the list no longer matters. See
+  [Custom products](../user-guide/integration.md#custom-products). Pages pinned to a hashed
+  `widget.<hash>.js` draw once per page rather than per page view.
+
 ## Upgrading to 5.10
 
 - **Sign in once more**: admin tokens now carry a generation, so the tokens issued before the

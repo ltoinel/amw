@@ -74,7 +74,7 @@ switch, then set:
 |---|---|---|
 | AI recommendations | Products Claude picks for each article | One billed Claude call per page |
 | Best products of the site | The most clicked products of the site over 30 days | None |
-| Custom product list | Your own list, in order | None |
+| Custom product list | Your own list, drawn at random, the products with the best click-through rate more often | None |
 | Best deals | Flash sales and largest discounts of your Amazon searches | Up to 3 Amazon calls per search a day |
 
 Each slider goes from **0** (the source is off) to **100 %** (the only source). The shares must
