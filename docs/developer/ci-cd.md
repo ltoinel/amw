@@ -5,7 +5,7 @@ default; jobs that publish request only the permissions they need.
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| [`ci.yml`](https://github.com/ltoinel/amw/blob/develop/.github/workflows/ci.yml) | push and PR to `main` / `develop`, daily, manual | Quality gate (below) |
+| [`ci.yml`](https://github.com/ltoinel/amw/blob/develop/.github/workflows/ci.yml) | push and PR to `main` / `develop`, weekly (image scan only), manual | Quality gate (below) |
 | [`dependency-review.yml`](https://github.com/ltoinel/amw/blob/develop/.github/workflows/dependency-review.yml) | PR to `main` / `develop` | Blocks new dependencies with high/critical vulnerabilities or a GPL/AGPL license |
 | [`docs.yml`](https://github.com/ltoinel/amw/blob/develop/.github/workflows/docs.yml) | PR touching the docs, push to `develop`, manual | Builds and publishes this site and the coverage badge |
 | [`release.yml`](https://github.com/ltoinel/amw/blob/develop/.github/workflows/release.yml) | tag `v*.*.*`, manual | Publishes Docker images, npm package and GitHub release: see [Release process](release.md) |
@@ -52,9 +52,11 @@ Check workflow changes locally with [actionlint](https://github.com/rhysd/action
 | 🌐 End-to-End Tests | with a Redis service: `npm run test:e2e`, then `npx playwright install --only-shell chromium` and `npm run test:e2e:browser`; Playwright traces uploaded on failure |
 | ✅ Quality Gate | fails unless the four jobs above succeeded |
 
-The daily run (04:17 UTC, on `develop`) finds the advisories published since the last commit,
-in the dependencies and in the image, before they turn an unrelated pull request red. GitHub
-notifies its failure by email to the last person who changed the schedule.
+The weekly run (Monday, 04:17 UTC, on `develop`) only runs the Docker job, without its cache: it
+finds the vulnerabilities published since the last build in the packages of the image, which
+Dependabot does not watch. GitHub notifies its failure by email to the last person who changed
+the schedule. For the npm dependencies, Dependabot alerts and security updates, enabled in the
+repository settings, open a pull request as soon as an advisory is published.
 
 A pull request is merged only when the quality gate is green. See
 [Tests & quality](testing.md) to run the same checks locally.

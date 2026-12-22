@@ -5,10 +5,10 @@ on:
     branches: [ main, develop ]
   pull_request:
     branches: [ main, develop ]
-  # New advisories appear without any commit: found here rather than on the next pull request,
-  # which has nothing to do with them. The whole pipeline also catches a moved runner image
+  # Weekly, the Docker job alone: vulnerabilities of the image (OpenSSL, BusyBox...) appear
+  # without any commit, and Dependabot only watches the npm dependencies
   schedule:
-    - cron: '17 4 * * *'
+    - cron: '17 4 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,7 @@ concurrency:
 jobs:
   test:
     name: 🧪 Tests & Linting
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     
@@ -82,6 +83,7 @@ jobs:
 
   security:
     name: 🔒 Security Audit
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -126,6 +128,9 @@ jobs:
           tags: amw:test
           build-args: |
             AMW_REVISION=${{ github.sha }}
+          # The weekly run upgrades the Alpine packages again, which a cached layer would keep
+          # at their old versions, and renews the cache of develop with them
+          no-cache: ${{ github.event_name == 'schedule' }}
           cache-from: type=gha
           # Pull requests read the cache of develop: the one they would write serves no other
           # branch, and its export takes about 20 s
@@ -147,6 +152,7 @@ jobs:
 
   e2e:
     name: 🌐 End-to-End Tests
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -212,7 +218,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     needs: [test, security, dockerfile, e2e]
-    if: always()
+    if: always() && github.event_name != 'schedule'
     steps:
       - name: ✅ Check quality gate
         run: |
