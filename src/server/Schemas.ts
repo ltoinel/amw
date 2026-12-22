@@ -71,12 +71,17 @@ const productQuerySchema = z.object({
     .regex(/^[0-4]$/, { error: 'Parameter slot must be between 0 and 4' })
     .transform(Number)
     .optional()),
+  // Bounded, as each value is one more copy of the page's cards in the HTTP caches
+  draw: z.preprocess(blankToUndefined, queryString('draw')
+    .regex(/^\d{1,2}$/, { error: 'Parameter draw must be between 0 and 99' })
+    .transform(Number)
+    .optional()),
 })
   // Sanitization may leave nothing usable (e.g. "?keyword=%3C%3E")
   .refine(query => Boolean(query.id || query.keyword || query.page), { error: 'Missing required parameter: id, keyword or page' })
   .transform(query => {
     if (query.id) return { id: query.id };
-    return query.keyword ? { keyword: query.keyword } : { page: query.page as string, slot: query.slot ?? 0 };
+    return query.keyword ? { keyword: query.keyword } : { page: query.page as string, slot: query.slot ?? 0, ...(query.draw === undefined ? {} : { draw: query.draw }) };
   });
 
 /** `GET <path>/products?ids=<ASIN>,<ASIN>,...`: distinct ASINs, in request order. */

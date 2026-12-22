@@ -8,7 +8,7 @@ export {};
 
 describe('stuffing', () => {
   type Setting = { count: number; containerId: string; wordsPerCard?: number; sites?: Record<string, number> };
-  const win = window as unknown as { AMW_STUFFING?: Setting; AmwWidget?: { destroy(): void } };
+  const win = window as unknown as { AMW_STUFFING?: Setting; AMW_ROTATE?: boolean; AmwWidget?: { destroy(): void } };
   const ARTICLE = `<main id="main-content">
     <p>Intro</p><h2>A</h2><p>Text</p><h3>B</h3><p>Text</p><h2>C</h2><ul><li>x</li></ul><h2>D</h2><p>Text</p><h2>E</h2><p>Text</p>
   </main>`;
@@ -29,6 +29,7 @@ describe('stuffing', () => {
   afterEach(() => {
     win.AmwWidget?.destroy();
     delete win.AMW_STUFFING;
+    delete win.AMW_ROTATE;
     delete win.AmwWidget;
     document.body.innerHTML = '';
     window.sessionStorage.clear();
@@ -82,6 +83,24 @@ describe('stuffing', () => {
     const urls = (global.fetch as jest.Mock).mock.calls.map(([url]) => String(url));
     expect(urls.some(url => /page=[0-9a-f]{32}$/.test(url))).toBe(true);
     expect(urls.some(url => /page=[0-9a-f]{32}&slot=1$/.test(url))).toBe(true);
+  });
+
+  it('sends the same draw for the cards of a page view, and draws again on the next one', async () => {
+    win.AMW_ROTATE = true;
+    const random = jest.spyOn(Math, 'random');
+    const drawsOf = async (value: number) => {
+      random.mockReturnValue(value);
+      load({ count: 2, containerId: 'main-content' });
+      for (let i = 0; i < 20; i++) await Promise.resolve();
+      return (global.fetch as jest.Mock).mock.calls.map(([url]) => String(url)).filter(url => url.includes('/product?')).map(url => url.replace(/^.*page=[0-9a-f]{32}/, ''));
+    };
+    try {
+      expect(await drawsOf(0.42)).toEqual(['&draw=42', '&slot=1&draw=42']);
+      // The products kept for the session belong to the first draw
+      expect(await drawsOf(0.999)).toEqual(['&draw=99', '&slot=1&draw=99']);
+    } finally {
+      random.mockRestore();
+    }
   });
 
   it('counts the cards the author placed in the article, those without an id taking the first ranks', () => {

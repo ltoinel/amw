@@ -151,6 +151,24 @@ describe('deals kept by another process', () => {
   });
 });
 
+describe('custom products', () => {
+  it('still draws them when the statistics cannot be read', async () => {
+    const products = ['B0CHOSEN01', 'B0CHOSEN02', 'B0CHOSEN03'];
+    const store = createStore({ mode: 'manual', products });
+    products.forEach(asin => store.values.set(`amw:product:id:${asin}`, product(asin)));
+    const stats = { enabled: true, recordProduct: jest.fn(), getProductFigures: jest.fn().mockRejectedValue(new Error('down')) };
+    const { AmwApi } = loadModules({ 'Redis.enabled': true, 'Recommendation.enabled': false });
+    const api = new AmwApi(store as never, stats as never);
+    const app = express();
+    app.get('/amw/product', (req, res) => api.setProductEndpoint(req, res));
+
+    const cards = new Set<string>();
+    for (let draw = 0; draw < 30; draw++) cards.add((await request(app).get(`${url()}&draw=${draw}`).set('Referer', PAGE)).body.asin);
+    expect([...cards].sort()).toEqual(products);
+    expect(mockLogger.error).toHaveBeenCalledWith(expect.stringContaining('figures of the custom products'), expect.any(Error));
+  });
+});
+
 describe('cards without a product', () => {
   it('shows no card for deals without a search, as a configuration file may set', async () => {
     const app = createApp(undefined, { 'Stuffing.mode': 'deals', 'Stuffing.count': 2 });

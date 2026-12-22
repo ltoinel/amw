@@ -17,6 +17,7 @@ import { estimateCost } from "./LlmPricing";
 import { getLogger, Logger } from "../utils/logger";
 import { parseQuery, viewQuerySchema } from "./Schemas";
 import { BUTTON_LABELS, WIDGET_EFFECTS, WIDGET_THEMES, type ButtonLabel, type WidgetEffect, type WidgetTheme } from "./Settings";
+import type { ProductFigures } from "./ProductRotation";
 
 type HitSource = 'cache' | 'amazon' | 'notfound';
 
@@ -564,19 +565,7 @@ class Stats {
    */
   public async getTopProducts(days: Period, limit: number, site?: string, sort: PageSort = 'impressions'): Promise<ProductStats[]> {
     const redis = this.requireClient();
-    const dates = this.lastDays(days);
-
-    // Summed in Node rather than with ZUNIONSTORE: the sets are bounded and it
-    // avoids temporary keys
-    const pipeline = redis.pipeline();
-    dates.forEach(date => pipeline.zrange(this.impressionsKey(date, site), '0', '-1', 'WITHSCORES'));
-    dates.forEach(date => pipeline.zrange(site ? this.key('site-clicks', site, date) : this.key('clicks', date), '0', '-1', 'WITHSCORES'));
-    const results = await this.execOrThrow(pipeline.exec());
-
-    const impressions = Stats.sumScores(results.slice(0, dates.length));
-    const siteClicks = Stats.sumScores(results.slice(dates.length));
-    // The clicks of a site are kept by bare ASIN, for the fallback of the recommendations
-    const clicks = site ? new Map([...siteClicks].map(([asin, count]) => [`id:${asin}`, count])) : siteClicks;
+    const { impressions, clicks } = await this.productTotals(days, site);
 
     const top = [...impressions.entries()]
       .map(([member, count]) => {
@@ -595,6 +584,34 @@ class Stats {
       ...Stats.productInfo(cached[i]),
       ...totals
     }));
+  }
+
+  /**
+   * Displays and clicks of some products over the last days, by ASIN; one with neither is left out.
+   * @param site Only those of this site of `rankedHosts`.
+   */
+  public async getProductFigures(asins: string[], days: Period, site?: string): Promise<Map<string, ProductFigures>> {
+    const { impressions, clicks } = await this.productTotals(days, site);
+    return new Map(asins
+      .map((asin): [string, ProductFigures] => [asin, { impressions: impressions.get(`id:${asin}`) ?? 0, clicks: clicks.get(`id:${asin}`) ?? 0 }])
+      .filter(([, figures]) => figures.impressions > 0 || figures.clicks > 0));
+  }
+
+  /** Displays and clicks per product ("id:<ASIN>") over a period. */
+  private async productTotals(days: Period, site?: string): Promise<{ impressions: Map<string, number>; clicks: Map<string, number> }> {
+    const dates = this.lastDays(days);
+    // Summed in Node rather than with ZUNIONSTORE: the sets are bounded and it
+    // avoids temporary keys
+    const pipeline = this.requireClient().pipeline();
+    dates.forEach(date => pipeline.zrange(this.impressionsKey(date, site), '0', '-1', 'WITHSCORES'));
+    dates.forEach(date => pipeline.zrange(site ? this.key('site-clicks', site, date) : this.key('clicks', date), '0', '-1', 'WITHSCORES'));
+    const results = await this.execOrThrow(pipeline.exec());
+
+    const impressions = Stats.sumScores(results.slice(0, dates.length));
+    const siteClicks = Stats.sumScores(results.slice(dates.length));
+    // The clicks of a site are kept by bare ASIN, for the fallback of the recommendations
+    const clicks = site ? new Map([...siteClicks].map(([asin, count]) => [`id:${asin}`, count])) : siteClicks;
+    return { impressions, clicks };
   }
 
   /**
