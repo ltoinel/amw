@@ -148,7 +148,7 @@ host.
     turn, so they show different ones. When the source
     drawn has no product, the card goes to the next one drawn. A share of AI recommendations needs
     `Recommendation.enabled`, and a share of best deals needs their search.
-- **Custom products**: { #custom-products } each page view draws its products from the list at
+- **Custom products**{ #custom-products }: each page view draws its products from the list at
   random. As impressions and clicks come in, the products with the best click-through rate on the
   site over the last 30 days are drawn more and more often. The rate counts rather than the number
   of clicks, which would favour the products already shown the most. The others, and those just
