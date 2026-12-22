@@ -948,12 +948,19 @@
     }
 
     /**
+     * The draw of this page view when the custom products rotate (AMW_ROTATE), or null. Shared by
+     * all its cards, so that they show different products. One of 100 values rather than any
+     * number, so that HTTP caches can still share the answers. Must match `draw` in Schemas.ts.
+     */
+    const pageDraw = window.AMW_ROTATE === true ? Math.floor(Math.random() * 100) : null;
+
+    /**
      * Fetches a product, retrying on network errors and timeouts.
      * Resolves with the product (null when the API returns null), rejects once the retries are exhausted.
      */
     function requestProduct(productId, attempt, slot) {
         // Slot 0 keeps the plain URL: it shares its cache with the widgets of a page without an id
-        const query = productId ? `id=${encodeURIComponent(productId)}` : `page=${getPageHash()}${slot ? `&slot=${slot}` : ''}`;
+        const query = productId ? `id=${encodeURIComponent(productId)}` : `page=${getPageHash()}${slot ? `&slot=${slot}` : ''}${pageDraw === null ? '' : `&draw=${pageDraw}`}`;
         const url = `${WIDGET_CONFIG.apiBaseUrl}/product?${query}`;
         // The server reads the page URL from the Referer: browsers reduce it to the origin for a
         // cross-origin API by default, and the page's own policy may remove it
@@ -1062,7 +1069,8 @@
         // The page is part of the key: this cache lasts across the pages of a session, and a widget
         // without an id would otherwise show the first article's product on all of them
         const slot = Number(widgetElement.getAttribute('data-amw-slot')) || 0;
-        const cacheKey = `${productId || `page:${getPageHash()}:${slot}`}_${language}`;
+        const pageKey = `page:${getPageHash()}:${slot}${pageDraw === null ? '' : `:${pageDraw}`}`;
+        const cacheKey = `${productId || pageKey}_${language}`;
         // A cached product is rendered synchronously, without a spinner frame
         const cached = getCachedProduct(cacheKey);
         if (cached) {

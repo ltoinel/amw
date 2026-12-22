@@ -1106,15 +1106,14 @@ describe('GET /product?page= through the server', () => {
         createAmazonItem({ asin, offersV2: { listings: [{ price: { money: { displayAmount: '9,99 €' }, savings: { percentage: 30 } } }] } })) } });
     });
 
-    it('shares the cards between the sources by their weights, the list in order', async () => {
+    it('shares the cards between the sources by their weights, the list without repeats', async () => {
       const { app } = await mixApp({ recommendation: 0, popular: 0, manual: 50, deals: 50 }, { deals: { keywords: 'casque', searchIndex: 'All', minSavingPercent: 20 } });
       let manual = 0;
       let deals = 0;
       for (let i = 0; i < 12; i++) {
         const cards = await cardsOf(app, `https://www.geeek.org/mix-${i}/`);
         const chosen = cards.filter(asin => asin.startsWith('B0CHOSEN'));
-        // The custom products come in the order of the list
-        expect(chosen).toEqual(['B0CHOSEN01', 'B0CHOSEN02', 'B0CHOSEN03', 'B0CHOSEN04', 'B0CHOSEN05'].slice(0, chosen.length));
+        expect(new Set(chosen).size).toBe(chosen.length);
         manual += chosen.length;
         deals += cards.filter(asin => asin.startsWith('B0DEAL')).length;
       }
@@ -1168,11 +1167,53 @@ describe('GET /product?page= through the server', () => {
       }));
     });
 
-    it('gives each card the product of its rank, without calling the AI model', async () => {
+    const LIST = ['B0CHOSEN01', 'B0CHOSEN02', 'B0CHOSEN03', 'B0CHOSEN04'];
+    const cardOf = async (app: Parameters<typeof request>[0], query = '') => (await request(app).get(`${url}${query}`).set('Referer', PAGE)).body.asin;
+    /** How many of the 100 draws give the first card of the page to each product. */
+    async function firstCards(app: Parameters<typeof request>[0]) {
+      const counts: Record<string, number> = {};
+      for (let draw = 0; draw < 100; draw++) {
+        const asin = await cardOf(app, `&draw=${draw}`);
+        counts[asin] = (counts[asin] ?? 0) + 1;
+      }
+      return counts;
+    }
+
+    it('draws the first card among the whole list, and different products for the cards of a page', async () => {
+      const app = await manualApp(LIST);
+      const counts = await firstCards(app);
+      expect(Object.keys(counts).sort()).toEqual(LIST);
+      expect(Math.min(...Object.values(counts))).toBeGreaterThan(10);
+
+      for (const draw of [0, 1, 2]) {
+        const cards = [await cardOf(app, `&draw=${draw}`), await cardOf(app, `&slot=1&draw=${draw}`), await cardOf(app, `&slot=2&draw=${draw}`)];
+        expect(new Set(cards).size).toBe(3);
+        // An HTTP cache may ask again: the same draw gives the same card
+        expect(await cardOf(app, `&draw=${draw}`)).toBe(cards[0]);
+      }
+    });
+
+    it('shows more often the product clicked the most for its displays, not the most displayed', async () => {
+      const app = await manualApp(LIST);
+      const view = (asin: string) => request(app).post(`/amw/view?ids=${Array(10).fill(asin).join()}`).set('Referer', PAGE);
+      const click = (asin: string) => request(app).post(`/amw/click?id=${asin}`).set('Referer', PAGE);
+      for (let i = 0; i < 10; i++) {
+        // 100 displays each, 200 for the first of the list
+        for (const asin of [...LIST, 'B0CHOSEN01']) await view(asin);
+        await click('B0CHOSEN03');
+      }
+      for (let i = 0; i < 4; i++) await click('B0CHOSEN01');
+      await new Promise(resolve => setImmediate(resolve));
+
+      const counts = await firstCards(app);
+      expect(counts.B0CHOSEN03).toBeGreaterThan(90);
+    });
+
+    it('gives each card its own product, without calling the AI model', async () => {
       const app = await manualApp(['B0CHOSEN01', 'B0CHOSEN02']);
 
-      expect((await request(app).get(url).set('Referer', PAGE)).body.asin).toBe('B0CHOSEN01');
-      expect((await request(app).get(`${url}&slot=1`).set('Referer', PAGE)).body.asin).toBe('B0CHOSEN02');
+      const cards = [await cardOf(app), await cardOf(app, '&slot=1')];
+      expect(cards.sort()).toEqual(['B0CHOSEN01', 'B0CHOSEN02']);
       // Beyond the end of the list
       expect((await request(app).get(`${url}&slot=2`).set('Referer', PAGE)).status).toBe(404);
       expect(mockCreate).not.toHaveBeenCalled();
@@ -1186,7 +1227,7 @@ describe('GET /product?page= through the server', () => {
 
     it('stops at the number of the page\'s site', async () => {
       const app = await manualApp(['B0CHOSEN01', 'B0CHOSEN02'], enabled, { sites: { 'www.geeek.org': 1 } });
-      expect((await request(app).get(url).set('Referer', PAGE)).body.asin).toBe('B0CHOSEN01');
+      expect((await request(app).get(url).set('Referer', PAGE)).status).toBe(200);
       expect((await request(app).get(`${url}&slot=1`).set('Referer', PAGE)).status).toBe(404);
     });
 

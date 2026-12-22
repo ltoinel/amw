@@ -3,6 +3,18 @@
 Read the [release notes](https://github.com/ltoinel/amw/releases) first: breaking
 changes are flagged there (Conventional Commits `!` / `BREAKING CHANGE`).
 
+## Upgrading to 5.11
+
+- **Custom products drawn at random**: the cards no longer show the first products of the custom
+  list on every page. Each page view draws them, and the products with the best click-through rate
+  over the last 30 days come more and more often. The order of the list no longer matters. See
+  [Custom products](../user-guide/integration.md#custom-products). Pages pinned to a hashed
+  `widget.<hash>.js` draw once per page rather than per page view.
+- **Security updates**: the npm dependencies and the `node:26-alpine` image are updated for the
+  advisories published since 5.10, and the image now upgrades its Alpine packages at build time.
+- **Redis**: the Compose files move from Redis 8.10 to 8.12. A stack with its own Compose file
+  needs the new digest copied by hand.
+
 ## Upgrading to 5.10
 
 - **Sign in once more**: admin tokens now carry a generation, so the tokens issued before the

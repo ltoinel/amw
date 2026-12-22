@@ -16,6 +16,7 @@ import { AmazonError } from "./AmazonError";
 import { AmazonBudget } from "./AmazonBudget";
 import { CircuitBreaker, RequestCoalescer, TtlLruCache } from "./Resilience";
 import { LookupBatcher } from "./LookupBatcher";
+import { rotateProducts, type ProductFigures } from "./ProductRotation";
 import { SiteScopedSetting } from "./SiteScopedSetting";
 import { Recommender, RecommendationError } from "./Recommender";
 import { setPublicCache } from "./CacheControl";
@@ -47,6 +48,7 @@ interface ProductParams {
   keyword?: string;
   page?: string;
   slot?: number;
+  draw?: number;
 }
 
 interface Product {
@@ -144,6 +146,7 @@ class AmwApi {
   private readonly sites: SiteSettings;
   private readonly recommender: Recommender | undefined;
   private readonly mostClicked: TtlLruCache<string[]>;
+  private readonly figures: TtlLruCache<Map<string, ProductFigures>>;
   private readonly deals: TtlLruCache<Deal[]>;
   private readonly dealsCoalescer = new RequestCoalescer<Deal[]>();
   private widgetSource: string | undefined;
@@ -172,6 +175,8 @@ class AmwApi {
     this.buttonLabelOf = new SiteScopedSetting(this.buttonLabel);
     this.sites = sites ?? new SiteSettings(settings, cache, new PartnerTagSettings(cache));
     this.mostClicked = new TtlLruCache<string[]>(MAX_STUFFING_SITES, AmwApi.MOST_CLICKED_CACHE_TTL);
+    // One custom list per site, plus the one of every site
+    this.figures = new TtlLruCache<Map<string, ProductFigures>>(MAX_STUFFING_SITES + 1, AmwApi.MOST_CLICKED_CACHE_TTL);
     // One search per site, plus the one of every site
     this.deals = new TtlLruCache<Deal[]>(MAX_STUFFING_SITES + 1, AmwApi.DEALS_TTL * 1000, () => Date.now());
     this.recommender = recommender ?? (settings.recommendation.enabled && cache
@@ -206,7 +211,7 @@ class AmwApi {
       } else if (params.keyword) {
         await this.handleProductByKeyword(params.keyword, req, res);
       } else if (params.page) {
-        await this.handleProductByPage(params.page, params.slot ?? 0, req, res);
+        await this.handleProductByPage(params.page, params.slot ?? 0, params.draw, req, res);
       }
     } catch (error) {
       this.handleError(error, req, res);
@@ -414,22 +419,24 @@ class AmwApi {
   }
 
   /**
-   * Manual mode shows the products of the portal, card after card. Otherwise the chosen search
+   * Manual mode shows the products of the portal, drawn by their clicks. Otherwise the chosen search
    * terms follow the keyword path (same cache, stale fallback and stats), and a page left without
    * a product shows the portal's products, then the most clicked ones of its site.
+   * @param draw Changes the order of the portal's products; without it, a page keeps its own.
    */
-  private async handleProductByPage(pageHash: string, slot: number, req: Request, res: Response): Promise<void> {
+  private async handleProductByPage(pageHash: string, slot: number, draw: number | undefined, req: Request, res: Response): Promise<void> {
     // The Stuffing of the page's site, or of every site
     const site = await this.siteOf(req.get('referer'));
     await this.stuffingOf.refresh(site ? [site] : []);
-    const settings = this.stuffingOf.current(site);
-    const { mode } = settings;
+    const configured = this.stuffingOf.current(site);
+    const { mode } = configured;
     // The count comes from the settings: a client must not decide how many products are generated
-    const count = Math.max(1, this.cardsOf(settings, site));
+    const count = Math.max(1, this.cardsOf(configured, site));
     if (slot >= count) {
       this.sendNoRecommendation(res);
       return;
     }
+    const settings = { ...configured, products: await this.rotate(configured.products, site, `${pageHash}:${draw ?? ''}`) };
     const none = async () => this.sendNoRecommendation(res);
     if (mode !== 'mix') {
       await this.sendFromSource(mode, slot, { settings, site, pageHash, count, req, res }, none);
@@ -447,6 +454,30 @@ class AmwApi {
       await this.sendFromSource(source, indexOf(source), { settings, site, pageHash, count, req, res }, () => tryFrom(position + 1));
     };
     await tryFrom(0);
+  }
+
+  /**
+   * The portal's products in the order of this draw. A statistics failure only costs the
+   * preference for the products clicked the most: the order is then random.
+   */
+  private async rotate(products: string[], site: string | undefined, seed: string): Promise<string[]> {
+    if (products.length < 2) {
+      return products;
+    }
+    // Clicks are only kept per site for these: elsewhere those of every site tell the best products
+    const ranked = site !== undefined && this.sites.recommendationHosts.includes(site) ? site : undefined;
+    // With the list, so that a product just added is not without its figures until the next reading
+    const key = `${ranked ?? ''}|${products.join()}`;
+    let figures = this.figures.get(key);
+    if (!figures && this.stats?.enabled) {
+      try {
+        figures = await this.stats.getProductFigures(AmwApi.asinsOf(products), AmwApi.MOST_CLICKED_DAYS, ranked);
+        this.figures.set(key, figures);
+      } catch (error) {
+        this.log.error('Failed to read the figures of the custom products:', error);
+      }
+    }
+    return rotateProducts(products, figures ?? new Map(), seed);
   }
 
   /**
@@ -524,7 +555,7 @@ class AmwApi {
     return host !== undefined && Object.prototype.hasOwnProperty.call(sites, host) ? sites[host] : count;
   }
 
-  /** Card n shows the n-th product of the portal, or the next one when it has left Amazon. */
+  /** Card n shows the n-th product drawn, or the next one when it has left Amazon. */
   private async sendChosen(products: string[], index: number, req: Request, res: Response, onEmpty: () => Promise<void>, banners: Banner[] = []): Promise<void> {
     const asin = products[index];
     if (!asin) {
@@ -1051,7 +1082,9 @@ class AmwApi {
    * the settings of every site set. Only known themes, effects, labels and HTML ids get here.
    */
   private widgetGlobals(host?: string): Record<string, unknown> {
-    const { enabled, count, containerId, sites, wordsPerCard } = this.stuffingOf.current(host);
+    const { enabled, count, containerId, sites, wordsPerCard, mode: source, products, weights } = this.stuffingOf.current(host);
+    // Only when cards come from the custom list: a draw per page view shares fewer cached answers
+    const rotates = products.length > 1 && (source === 'manual' || (source === 'mix' && (weights?.manual ?? 0) > 0));
     // Only what is set, so that the default settings keep the shortest prefix
     const stuffing = {
       count, containerId,
@@ -1067,6 +1100,7 @@ class AmwApi {
     return {
       AMW_DEFAULT_THEME: theme === 'default' ? null : theme,
       AMW_STUFFING: stuffed ? stuffing : null,
+      AMW_ROTATE: rotates ? true : null,
       AMW_EFFECT: mode === 'none' ? null : mode,
       AMW_EFFECTS: mode === 'compare' ? effects : null,
       AMW_EFFECT_DURATIONS: mode !== 'none' && durations && Object.keys(durations).length > 0 ? durations : null,
@@ -1082,7 +1116,7 @@ class AmwApi {
    */
   private siteGlobals(hosts: string[]): string {
     const owned: [SiteScopedSetting<unknown>, string[]][] = [
-      [this.stuffingOf as SiteScopedSetting<unknown>, ['AMW_STUFFING']],
+      [this.stuffingOf as SiteScopedSetting<unknown>, ['AMW_STUFFING', 'AMW_ROTATE']],
       [this.effectOf as SiteScopedSetting<unknown>, ['AMW_EFFECT', 'AMW_EFFECTS', 'AMW_EFFECT_DURATIONS']],
       [this.themeTestOf as SiteScopedSetting<unknown>, ['AMW_DEFAULT_THEME', 'AMW_THEMES']],
       [this.buttonLabelOf as SiteScopedSetting<unknown>, ['AMW_LABEL', 'AMW_LABELS']],

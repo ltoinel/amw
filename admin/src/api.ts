@@ -166,7 +166,7 @@ export interface Stuffing {
   // Off adds no card, whatever the numbers; older servers have no switch
   enabled?: boolean;
   count: number;
-  // recommendation: products chosen for the page content; manual: the products list, in order
+  // recommendation: products chosen for the page content; manual: the products list, drawn at random
   mode: StuffingMode;
   containerId: string;
   // The cards of manual mode, the first fallback of recommendation mode

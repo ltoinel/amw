@@ -1,6 +1,6 @@
 {
   "name": "amazon-modern-widgets",
-  "version": "5.10.0",
+  "version": "5.11.0",
   "description": "Amazon Modern Widgets for Amazon affiliate websites based on Amazon PAAPI v5",
   "license": "MIT",
   "author": "Ludovic Toinel",
@@ -125,6 +125,7 @@
     "undici": "^7.30.1",
     "basic-ftp": "^6.2.3",
     "glob": "^14.0.2",
-    "minimatch": "^11.0.3"
+    "minimatch": "^11.0.3",
+    "parse5": "^8.1.1"
   }
 }

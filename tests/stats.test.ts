@@ -179,6 +179,9 @@ describe('Stats', () => {
 
       expect(await service.getMostClickedProducts('blog.example', 7, 10)).toEqual(['B000000002', 'B000000001', 'B000000003']);
       expect(await service.getMostClickedProducts('blog.example', 7, 1)).toEqual(['B000000002']);
+      // Without the products that have no figures
+      expect([...(await service.getProductFigures(['B000000002', 'B000000009'], 7, 'blog.example')).keys()]).toEqual(['B000000002']);
+      expect((await service.getProductFigures(['B000000002'], 7)).get('B000000002')).toEqual({ impressions: 0, clicks: expect.any(Number) });
       // Today only
       expect(await service.getMostClickedProducts('blog.example', 1, 10)).toEqual(['B000000001', 'B000000002', 'B000000003']);
     });

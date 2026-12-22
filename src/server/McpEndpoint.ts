@@ -220,7 +220,7 @@ class McpEndpoint {
 
     server.registerTool('set_custom_products', {
       title: 'Set the custom products',
-      description: `Replaces the custom products of a site (${MAX_STUFFING_PRODUCTS} ASINs at most, in order): the cards of the manual source show them, the first card the first product. Read get_stuffing first, and keep the banners you do not mean to remove.`,
+      description: `Replaces the custom products of a site (${MAX_STUFFING_PRODUCTS} ASINs at most): the cards of the manual source draw them at random, those with the best click-through rate more often, whatever their order. Read get_stuffing first, and keep the banners you do not mean to remove.`,
       inputSchema: {
         site,
         products: z.array(z.string()).max(MAX_STUFFING_PRODUCTS).describe(`ASINs (10 capital letters or digits, ${ASIN_PATTERN.source}) or banner:<id> for a banner of the site.`)

@@ -115,7 +115,7 @@ host.
     page, a single billed call to Claude whatever the number of cards. Claude is asked for that
     number of different products, those a reader is the most likely to buy while reading the
     article. It can return fewer: the other cards then show the products of the
-    **Custom products** view (ASINs, 20 at most, in order), then, with the
+    **Custom products** view (ASINs, 20 at most), then, with the
     [`fallback`](../installation/configuration.md), the most clicked products of the site.
     Requires `Recommendation.enabled`, your site in `Server.allowedSites`, Redis and
     `ANTHROPIC_API_KEY`.
@@ -123,9 +123,9 @@ host.
     the last 30 days, the best first, then the products of the **Custom products** view while the
     site has too few clicks. Clicks are ranked for the sites of the [Sites](admin-portal.md#sites)
     page only, and need Redis. Claude is never called.
-  - **Custom product list** (`manual`): the first card shows the first product of the list, the second card
-    the second one, and so on, on every page; a product that has left Amazon gives its card to the
-    next one. Cards beyond the end of the list stay hidden. Claude is never called, so it works
+  - **Custom product list** (`manual`): the products of the list, [drawn at random](#custom-products), and
+    different ones on the cards of a page; a product that has left Amazon gives its card to the
+    next one drawn. Cards beyond the end of the list stay hidden. Claude is never called, so it works
     without `Recommendation.enabled`. The list can hold banners of your own, outside Amazon: their cards
     show the title, image and button of the banner, with no price, no *#Amazon* ribbon and no
     affiliate disclosure.
@@ -145,9 +145,18 @@ host.
     shares must make 100 % to be saved: each slider moves alone, and the total turns red above 100 %.
     0 turns a source off and 100 % makes it the only one (saved as that source's mode). Each card draws one source by these
     shares, and a page keeps its draw between views. The cards of a source take its products in
-    order: the third card drawn from the custom list shows its third product. When the source
+    turn, so they show different ones. When the source
     drawn has no product, the card goes to the next one drawn. A share of AI recommendations needs
     `Recommendation.enabled`, and a share of best deals needs their search.
+- **Custom products**{ #custom-products }: each page view draws its products from the list at
+  random. As impressions and clicks come in, the products with the best click-through rate on the
+  site over the last 30 days are drawn more and more often. The rate counts rather than the number
+  of clicks, which would favour the products already shown the most. The others, and those just
+  added, keep a chance. The figures are read again every 10 minutes. They need Redis: without
+  statistics, the draw stays random. Those of all the sites together apply to a site whose AI
+  recommendations are switched off in [Sites](admin-portal.md#sites), which has none of its own.
+  Banners count no clicks: they are drawn like a product just added. When the list only completes
+  another source, a page keeps its products until the figures change.
 - **Delay**: a change reaches pages when `widget.js` leaves the browser and CDN caches, up to
   an hour later.
 - **Raising the number** bills each page already answered one more call, when a visitor reaches the

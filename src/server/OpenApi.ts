@@ -145,6 +145,14 @@ function buildOpenApiSpec(options: OpenApiOptions): OpenApiDocument {
               description: 'With `page`: which of the products recommended for the page, from 0. Answers 404 from `Stuffing.count` on (from 1 when it is 0).',
               schema: { type: 'integer', minimum: 0, maximum: 4, default: 0 },
               example: 1
+            },
+            {
+              name: 'draw',
+              in: 'query',
+              required: false,
+              description: 'With `page`: another random order of the custom products, the ones with the best click-through rate coming first more often. The cards of a page view send the same value, so that they show different products. Without it, a page keeps its own order.',
+              schema: { type: 'integer', minimum: 0, maximum: 99 },
+              example: 42
             }
           ],
           responses: {
