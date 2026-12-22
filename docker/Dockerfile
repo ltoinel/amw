@@ -2,7 +2,7 @@
 
 # Node.js 26 on Alpine, pinned by digest so that builds are reproducible and a re-pushed
 # tag cannot change the base; Dependabot (docker ecosystem) updates the digest
-FROM node:26-alpine@sha256:40cd011b55415bc894e45b02fdd5a5dfde056921b7d23a64c74f80497af48797 AS builder
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS builder
 
 # Set working directory
 WORKDIR /app
@@ -27,7 +27,7 @@ COPY admin/ ./admin/
 RUN npm run build
 
 # Production dependencies stage (keeps npm out of the final image)
-FROM node:26-alpine@sha256:40cd011b55415bc894e45b02fdd5a5dfde056921b7d23a64c74f80497af48797 AS deps
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS deps
 
 WORKDIR /app
 
@@ -38,13 +38,15 @@ RUN --mount=type=cache,target=/root/.npm \
     npm ci --omit=dev --ignore-scripts
 
 # Production stage - multi-stage build for smaller final image
-FROM node:26-alpine@sha256:40cd011b55415bc894e45b02fdd5a5dfde056921b7d23a64c74f80497af48797 AS production
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS production
 
 # Install dumb-init for proper signal handling and drop the package managers,
 # which are not needed at runtime. dumb-init is not version-pinned: Alpine drops old
 # package versions, so a pin would break the build on every base image update.
-# hadolint ignore=DL3018
-RUN apk add --no-cache dumb-init && \
+# The upgrade brings the security fixes Alpine published after the base image was built.
+# hadolint ignore=DL3017,DL3018
+RUN apk upgrade --no-cache && \
+    apk add --no-cache dumb-init && \
     rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
            /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
            /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
