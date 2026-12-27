@@ -8,6 +8,7 @@ import {
 import type { DailyStats } from '../api';
 import { amazonCallsOf } from '../quota';
 import { theme, themeColor } from '../theme';
+import { baseOptions, chartColors, crosshair, shortDate } from '../chartStyle';
 
 // The 100 % reference is a line drawn over the bars
 ChartJS.register(BarElement, CategoryScale, LinearScale, LineController, LineElement, PointElement, Legend, Tooltip);
@@ -18,11 +19,10 @@ const props = defineProps<{ daily: DailyStats[]; perDay: number | null }>();
 const colors = computed(() => {
   void theme.value;
   return {
+    ...chartColors(),
     within: themeColor('--chart-amazon', '#3e8d4d'),
     over: themeColor('--chart-notfound', '#e74c3c'),
-    limit: themeColor('--text', '#c9c9d4'),
-    text: themeColor('--muted', '#9a9aa8'),
-    grid: themeColor('--chart-grid', '#2e2e3a')
+    limit: themeColor('--text', '#c9c9d4')
   };
 });
 
@@ -43,18 +43,22 @@ const percent = (value: number) => {
   return `${Number(value.toPrecision(2))} %`;
 };
 
+// The bars of the other charts
+const BAR = { categoryPercentage: 0.72, barPercentage: 0.9, maxBarThickness: 28, borderRadius: 6 } as const;
+
 const data = computed<ChartData<'bar' | 'line'>>(() => {
-  const labels = days.value.map(day => day.date.slice(5));
+  const labels = days.value.map(day => day.date);
   if (props.perDay === null) {
     return {
       labels,
-      datasets: [{ type: 'bar', label: 'Amazon calls', data: days.value.map(day => day.calls), backgroundColor: colors.value.within }]
+      datasets: [{ ...BAR, type: 'bar', label: 'Amazon calls', data: days.value.map(day => day.calls), backgroundColor: colors.value.within }]
     };
   }
   return {
     labels,
     datasets: [
       {
+        ...BAR,
         type: 'bar',
         label: 'Share of the daily quota',
         data: days.value.map(day => day.share ?? 0),
@@ -75,46 +79,46 @@ const data = computed<ChartData<'bar' | 'line'>>(() => {
   };
 });
 
-const options = computed<ChartOptions<'bar' | 'line'>>(() => ({
-  responsive: true,
-  maintainAspectRatio: false,
-  animation: false,
-  interaction: { mode: 'index', intersect: false },
-  plugins: {
-    legend: { labels: { color: colors.value.limit } },
-    tooltip: {
-      filter: (item: TooltipItem<'bar' | 'line'>) => item.datasetIndex === 0,
-      callbacks: {
-        label: (item: TooltipItem<'bar' | 'line'>) => {
-          const day = days.value[item.dataIndex];
-          const calls = `${day.calls.toLocaleString('en-US')} calls${day.counted ? '' : ' (estimated)'}`;
-          return props.perDay === null ? calls : `${percent(day.share ?? 0)}: ${calls} of ${props.perDay.toLocaleString('en-US')}`;
+const options = computed<ChartOptions<'bar' | 'line'>>(() => {
+  const base = baseOptions(colors.value, showLimit.value);
+  return {
+    ...base,
+    plugins: {
+      ...base.plugins,
+      tooltip: {
+        ...base.plugins.tooltip,
+        filter: (item: TooltipItem<'bar' | 'line'>) => item.datasetIndex === 0,
+        callbacks: {
+          title: (items: TooltipItem<'bar' | 'line'>[]) => shortDate(String(items[0]?.label ?? '')),
+          label: (item: TooltipItem<'bar' | 'line'>) => {
+            const day = days.value[item.dataIndex];
+            const calls = `${day.calls.toLocaleString('en-US')} calls${day.counted ? '' : ' (estimated)'}`;
+            return props.perDay === null ? calls : `${percent(day.share ?? 0)}: ${calls} of ${props.perDay.toLocaleString('en-US')}`;
+          }
+        }
+      }
+    },
+    scales: {
+      x: { ...base.scales.x, ticks: { ...base.scales.x.ticks, callback(value) { return shortDate(String(this.getLabelForValue(Number(value)))); } } },
+      y: {
+        ...base.scales.y,
+        // The reference line stays in view on busy days; quiet ones keep a readable scale
+        suggestedMax: showLimit.value ? 100 : undefined,
+        ticks: {
+          ...base.scales.y.ticks,
+          precision: props.perDay === null ? 0 : undefined,
+          callback: value => (props.perDay === null ? value : percent(Number(value)))
         }
       }
     }
-  },
-  scales: {
-    x: { ticks: { color: colors.value.text }, grid: { display: false } },
-    y: {
-      beginAtZero: true,
-      // The reference line stays in view on busy days; quiet ones keep a readable scale
-      suggestedMax: showLimit.value ? 100 : undefined,
-      ticks: {
-        color: colors.value.text,
-        precision: props.perDay === null ? 0 : undefined,
-        callback: value => (props.perDay === null ? value : percent(Number(value)))
-      },
-      grid: { color: colors.value.grid },
-      border: { display: false }
-    }
-  }
-}));
+  } as ChartOptions<'bar' | 'line'>;
+});
 </script>
 
 <template>
   <div class="chart" role="img" :aria-label="perDay === null ? 'Amazon calls per day' : 'Share of the daily Amazon quota used per day'">
     <!-- Named by its container: hidden, so that screen readers do not announce an unnamed image too -->
-    <Bar :data="data as ChartData<'bar'>" :options="options as ChartOptions<'bar'>" aria-hidden="true" />
+    <Bar :data="data as ChartData<'bar'>" :options="options as ChartOptions<'bar'>" :plugins="[crosshair]" aria-hidden="true" />
   </div>
   <p v-if="perDay !== null && !showLimit" class="muted chart-note">
     The busiest day stays below {{ LIMIT_IN_VIEW }} % of the quota: the scale follows the calls, and the 100 % line is

@@ -13,6 +13,22 @@ export function chartColors() {
   };
 }
 
+/**
+ * A fill fading from the top of the plot to its bottom.
+ * @param color A #rrggbb color
+ * @param top, bottom The opacity at each end, as two hexadecimal digits
+ */
+export function verticalFade(color: string, top: string, bottom: string) {
+  return ({ chart: { ctx, chartArea } }: { chart: Pick<Chart, 'ctx' | 'chartArea'> }) => {
+    // Not laid out yet on the first call
+    if (!chartArea) return 'transparent';
+    const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+    gradient.addColorStop(0, `${color}${top}`);
+    gradient.addColorStop(1, `${color}${bottom}`);
+    return gradient;
+  };
+}
+
 const DAY_FORMAT = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const COMPACT = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
 
@@ -57,8 +73,8 @@ export function baseOptions(colors: ReturnType<typeof chartColors>, legend: bool
     titleColor: colors.tooltipText,
     bodyColor: colors.tooltipText,
     footerColor: colors.tooltipText,
-    padding: 10,
-    cornerRadius: 8,
+    padding: 12,
+    cornerRadius: 10,
     boxPadding: 4,
     usePointStyle: true,
     titleFont: { weight: 600 },
@@ -69,6 +85,7 @@ export function baseOptions(colors: ReturnType<typeof chartColors>, legend: bool
     maintainAspectRatio: false,
     // Still charts: the figures change with the period, not to catch the eye
     animation: false,
+    font: { family: getComputedStyle(document.documentElement).fontFamily || 'sans-serif' },
     interaction: { mode: 'index', intersect: false },
     plugins: {
       // A single series needs no legend: the title of the card names it

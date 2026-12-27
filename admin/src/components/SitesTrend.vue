@@ -3,13 +3,13 @@ import { computed } from 'vue';
 import { Line } from 'vue-chartjs';
 import {
   CategoryScale, Chart as ChartJS, Filler, Legend, LinearScale, LineElement, PointElement, Tooltip,
-  type ChartData, type ChartOptions, type ScriptableContext
+  type ChartData, type ChartOptions
 } from 'chart.js';
 import CtrBadge from './CtrBadge.vue';
 import { averageCtr } from '../ctr';
 import { safeUrl, type DomainTrend, type PageStats } from '../api';
 import { theme, themeColor } from '../theme';
-import { baseOptions, chartColors, crosshair, shortDate } from '../chartStyle';
+import { baseOptions, chartColors, crosshair, shortDate, verticalFade } from '../chartStyle';
 
 ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, Filler, Legend, Tooltip);
 
@@ -60,18 +60,6 @@ function pathOf(url: string): string {
 
 const colorOf = (domain: string) => colors.value.series[slotOf.value.get(domain) ?? 0];
 
-/** A single line gets an area fading to the axis; overlapping areas would hide each other. */
-function areaUnder(color: string) {
-  return (context: ScriptableContext<'line'>) => {
-    const { ctx, chartArea } = context.chart;
-    if (!chartArea) return 'transparent';
-    const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-    gradient.addColorStop(0, `${color}38`);
-    gradient.addColorStop(1, `${color}00`);
-    return gradient;
-  };
-}
-
 const data = computed<ChartData<'line', (number | null)[]>>(() => {
   const single = Math.min(props.trends.length, SLOTS) === 1;
   return {
@@ -81,7 +69,8 @@ const data = computed<ChartData<'line', (number | null)[]>>(() => {
     // Days without impressions stay gaps: a 0 % CTR there would read as a drop
     data: site.daily.map(day => (day.ctr === null ? null : Math.round(day.ctr * 1000) / 10)),
     borderColor: colorOf(site.domain),
-    backgroundColor: single ? areaUnder(colorOf(site.domain)) : colorOf(site.domain),
+    // A single line gets an area fading to the axis; overlapping areas would hide each other
+    backgroundColor: single ? verticalFade(colorOf(site.domain), '38', '00') : colorOf(site.domain),
     fill: single ? 'origin' : false,
     borderWidth: 2,
     pointRadius: 0,
