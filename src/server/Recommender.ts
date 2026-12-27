@@ -159,6 +159,9 @@ class Recommender {
   private static readonly MISSING_TTL: number = 3600;
   // Most fetches lead to a billed call; forged URLs of missing pages must not stop those
   private static readonly FETCHES_PER_CALL: number = 10;
+  // After a failure of the Claude API, the time the answers ask to wait (Retry-After): each visit
+  // would otherwise read its page and call again, using the daily limit on an API that is down
+  private static readonly FAILURE_PAUSE: number = 60 * 1000;
 
   private readonly log: Logger;
   private readonly redis: Redis;
@@ -169,6 +172,8 @@ class Recommender {
   private readonly onUsage: NonNullable<RecommenderDependencies['onUsage']>;
   // Concurrent visitors of a new page share one fetch and one paid call
   private readonly coalescer = new RequestCoalescer<Suggestion[]>();
+  // Per process: each one learns of an outage with one call of its own
+  private pausedUntil: number = 0;
 
   constructor(redis: Redis, options: RecommenderOptions, dependencies: RecommenderDependencies = {}) {
     this.log = getLogger("Recommender");
@@ -176,7 +181,7 @@ class Recommender {
     this.options = options;
     // A visitor is waiting: fail early rather than after the SDK's 10-minute default
     this.messages = dependencies.messages ?? new Anthropic({ timeout: 15 * 1000, maxRetries: 1 }).messages;
-    this.now = dependencies.now ?? (() => new Date());
+    this.now = dependencies.now ?? (() => new Date(Date.now()));
     this.fetchPage = dependencies.fetchPage ?? ((url, init) => fetch(url, init));
     this.onUsage = dependencies.onUsage ?? (() => undefined);
   }
@@ -276,6 +281,9 @@ class Recommender {
   }
 
   private async generate(key: string, pageHash: string, url: URL, count: number, previous: StoredRecommendation | null, known: Suggestion[]): Promise<Suggestion[]> {
+    if (this.now().getTime() < this.pausedUntil) {
+      throw new RecommendationError('unavailable', 'Recommendations are paused after a failure of the Claude API');
+    }
     await this.consumeDailyCall(Recommender.FETCH_COUNTER, this.dailyLimit() * Recommender.FETCHES_PER_CALL);
 
     const page = await this.readPage(url);
@@ -358,7 +366,8 @@ class Recommender {
     try {
       message = await this.createMessage(describePage(page, url, count));
     } catch (error) {
-      this.log.error('The Claude API failed:', error);
+      this.log.error(`The Claude API failed, no new recommendation for ${Recommender.FAILURE_PAUSE / 1000}s:`, error);
+      this.pausedUntil = this.now().getTime() + Recommender.FAILURE_PAUSE;
       throw new RecommendationError('unavailable', 'Recommendations are unavailable: the Claude API failed');
     }
 
