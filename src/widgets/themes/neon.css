@@ -1,30 +1,28 @@
-/* A neon sign: deep purple night, pink tube around the card, cyan price. A fixed glow: no animation */
+/* A night screen: deep indigo, a thin magenta edge with a faint glow, a cyan price */
 .amw-widget[data-amw-theme="neon"] {
-    --amw-font: "Trebuchet MS", "Segoe UI", Roboto, Arial, sans-serif;
-    --amw-surface: #12061f;
-    --amw-bg: linear-gradient(135deg, #12061f 0%, #1c0b33 100%);
-    --amw-border: 1px solid #ff2fd1;
+    --amw-surface: #14111f;
+    --amw-bg: linear-gradient(120deg, #251242 0%, #110e1c 55%, #0d2433 100%);
+    --amw-border: 1px solid #7a2f86;
     --amw-radius: 10px;
-    --amw-shadow: 0 0 14px rgba(255, 47, 209, 0.45);
-    --amw-shadow-hover: 0 0 24px rgba(255, 47, 209, 0.7);
-    --amw-shine: rgba(47, 243, 255, 0.25);
-    --amw-text: #f5e9ff;
-    --amw-text-muted: #c7b3dd;
-    --amw-link-hover: #2ff3ff;
-    --amw-focus: #2ff3ff;
-    --amw-img-bg: #ffffff;
-    --amw-img-radius: 10px 0 0 10px;
+    --amw-shadow: 0 0 12px rgba(217, 91, 230, 0.16);
+    --amw-shadow-hover: 0 0 20px rgba(217, 91, 230, 0.28);
+    --amw-text: #f1edf9;
+    --amw-text-muted: #aca3c2;
+    --amw-link-hover: #f1edf9;
+    --amw-focus: #5fe3f2;
+    --amw-img-radius: 6px;
     --amw-btn-radius: 6px;
-    --amw-buy-bg: #ff2fd1;
-    --amw-buy-text: #12061f;
-    --amw-price: #2ff3ff;
-    --amw-badge-bg: #ffe14d;
-    --amw-badge-text: #12061f;
-    --amw-banner-bg: #ff2fd1;
-    --amw-banner-text: #12061f;
-    --amw-lazy-from: #12061f;
-    --amw-lazy-to: #1c0b33;
-    --amw-lazy-text: #c7b3dd;
+    --amw-buy-bg: #d95be6;
+    --amw-buy-image: linear-gradient(90deg, #e36bee, #b07bff);
+    --amw-buy-text: #17061b;
+    --amw-price: #5fe3f2;
+    --amw-badge-bg: #123c47;
+    --amw-badge-text: #8feefa;
+    --amw-banner-bg: #272138;
+    --amw-banner-text: #cbc2e0;
+    --amw-lazy-from: #14111f;
+    --amw-lazy-to: #1f1a30;
+    --amw-lazy-text: #aca3c2;
     --amw-lazy-track: #4b2a6b;
-    --amw-lazy-head: #ff2fd1;
+    --amw-lazy-head: #5fe3f2;
 }

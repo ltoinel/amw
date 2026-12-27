@@ -425,6 +425,10 @@ describe('Navigation', () => {
     const children = [...wrapper.find('[role=tablist]').element.children].map(child => (child as HTMLElement).dataset.view ?? child.className);
     expect(children.slice(-4)).toEqual(['activity-spacer', 'quota', 'aicost', 'settings']);
     expect(wrapper.find('a.activitybar-logo').attributes('href')).toBe('#/overview');
+    // The headings are decoration: the tabs keep their own names
+    const headings = wrapper.findAll('.activity-group, .activity-spacer');
+    expect(headings.map(heading => heading.text())).toEqual(['Measure', 'Optimize', 'Every site']);
+    expect(headings.every(heading => heading.attributes('aria-hidden') === 'true')).toBe(true);
   });
 
   test('the sign out button of the activity bar logs out', async () => {
@@ -725,7 +729,7 @@ describe('Charts and key figures', () => {
     const wrapper = mount(DailyChart, { props: { daily, kind: 'hits' }, global: { stubs: { Bar: true } } });
     const bar = wrapper.findComponent({ name: 'Bar' });
     const datasets = (bar.props('data') as { datasets: { borderRadius: unknown; borderWidth: unknown }[] }).datasets;
-    expect(datasets.map(dataset => dataset.borderRadius)).toEqual([0, 0, { topLeft: 4, topRight: 4 }]);
+    expect(datasets.map(dataset => dataset.borderRadius)).toEqual([0, 0, { topLeft: 6, topRight: 6 }]);
     expect(datasets[0].borderWidth).toBe(0);
     const footer = (bar.props('options') as { plugins: { tooltip: { callbacks: { footer: (items: unknown[]) => string } } } }).plugins.tooltip.callbacks.footer;
     expect(footer([{ parsed: { y: 3 } }, { parsed: { y: 1 } }, { parsed: { y: 1 } }])).toBe('Total: 5');
@@ -804,6 +808,15 @@ describe('Tables', () => {
     const ages = wrapper.findAll('tbody tr').map(row => row.findAll('td').at(-1)?.text());
     expect(ages).toEqual(['< 1 min', '42 min', '3 h 05', '—']);
     expect(wrapper.findAll('tbody tr')[3].findAll('td').at(-1)?.attributes('title')).toBe('Not in cache');
+  });
+
+  test('TopProducts shows the remembered title of a product no longer cached', () => {
+    const product = (value: string, title?: string) =>
+      ({ product: `id:${value}`, type: 'id' as const, value, title, impressions: 1, clicks: 0, ctr: 0 });
+    const wrapper = mount(TopProducts, {
+      props: { products: [product('B000000001', 'Arduino Uno'), product('B000000002')], sort: 'impressions' }
+    });
+    expect(wrapper.findAll('td.product').map(cell => cell.text())).toEqual(['Arduino Uno', 'Unknown title']);
   });
 
   test('TopProducts ranks by the column clicked, as the server sorts', async () => {

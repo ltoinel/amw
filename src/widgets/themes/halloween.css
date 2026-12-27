@@ -1,32 +1,78 @@
-/* A moonlit night: deep purple card, a pale moon glow in the corner, pumpkin orange button */
+/* An autumn night: dark aubergine, a faint warm glow in the corner, a pumpkin button, rising embers */
 .amw-widget[data-amw-theme="halloween"] {
-    --amw-font: "Trebuchet MS", "Segoe UI", Roboto, Arial, sans-serif;
-    --amw-surface: #1b1026;
-    --amw-bg:
-        radial-gradient(circle at 92% 12%, rgba(255, 236, 179, 0.28) 0 22px, rgba(255, 236, 179, 0.08) 23px 60px, transparent 61px),
-        linear-gradient(150deg, #24142f 0%, #120a1a 100%);
-    --amw-border: 1px solid #f97316;
+    --amw-surface: #1e1627;
+    --amw-bg: radial-gradient(circle at 100% 0, rgba(240, 138, 36, 0.18) 0, transparent 45%), linear-gradient(135deg, #31203f 0%, #150f1c 100%);
+    --amw-border: 1px solid #43324f;
     --amw-radius: 10px;
-    --amw-shadow: 0 6px 18px rgba(249, 115, 22, 0.18);
-    --amw-shadow-hover: 0 10px 26px rgba(249, 115, 22, 0.32);
-    --amw-shine: rgba(249, 115, 22, 0.2);
-    --amw-text: #f7ecff;
-    --amw-text-muted: #cbb7da;
-    --amw-link-hover: #fdba74;
-    --amw-focus: #fdba74;
-    --amw-img-bg: #ffffff;
-    --amw-img-radius: 8px 0 0 8px;
-    --amw-btn-radius: 8px;
-    --amw-buy-bg: #f97316;
+    --amw-shadow: 0 1px 2px rgba(24, 14, 32, 0.12), 0 4px 12px rgba(24, 14, 32, 0.08);
+    --amw-shadow-hover: 0 2px 4px rgba(24, 14, 32, 0.12), 0 10px 24px rgba(24, 14, 32, 0.18);
+    --amw-text: #f5effa;
+    --amw-text-muted: #b8a9c6;
+    --amw-link-hover: #f5effa;
+    --amw-focus: #f5a55a;
+    --amw-img-radius: 6px;
+    --amw-btn-radius: 6px;
+    --amw-buy-bg: #ee8a2c;
+    --amw-buy-image: linear-gradient(180deg, #f79a40, #e27d1f);
     --amw-buy-text: #1b1026;
-    --amw-price: #fdba74;
-    --amw-badge-bg: #a3e635;
-    --amw-badge-text: #1b1026;
-    --amw-banner-bg: #f97316;
-    --amw-banner-text: #1b1026;
-    --amw-lazy-from: #24142f;
-    --amw-lazy-to: #120a1a;
-    --amw-lazy-text: #cbb7da;
+    --amw-price: #f9b573;
+    --amw-badge-bg: #46291a;
+    --amw-badge-text: #ffc68c;
+    --amw-banner-bg: #33263f;
+    --amw-banner-text: #d2c5de;
+    --amw-lazy-from: #1e1627;
+    --amw-lazy-to: #2a1f36;
+    --amw-lazy-text: #b8a9c6;
     --amw-lazy-track: #4a2f5e;
-    --amw-lazy-head: #f97316;
+    --amw-lazy-head: #f5a55a;
+}
+
+/* Two layers at two speeds for depth, behind the text and the product. Each moves by exactly one
+   tile, so the loop has no seam; translate only, which the browser animates without repainting */
+.amw-widget[data-amw-theme="halloween"]:not(.amw-widget-lazy) {
+    isolation: isolate;
+}
+
+.amw-widget[data-amw-theme="halloween"]:not(.amw-widget-lazy)::before,
+.amw-widget[data-amw-theme="halloween"]:not(.amw-widget-lazy)::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.amw-widget[data-amw-theme="halloween"]:not(.amw-widget-lazy)::before {
+    inset: 0 -10px -180px;
+    background:
+        radial-gradient(circle at 34px 24px, rgba(255, 160, 70, 0.45) 0, rgba(255, 160, 70, 0.45) 0.8px, transparent 2.7px),
+        radial-gradient(circle at 142px 88px, rgba(255, 160, 70, 0.38) 0, rgba(255, 160, 70, 0.38) 0.7px, transparent 2.2px),
+        radial-gradient(circle at 88px 150px, rgba(255, 160, 70, 0.38) 0, rgba(255, 160, 70, 0.38) 0.9px, transparent 3.1px);
+    background-size: 200px 180px;
+    animation: amw-halloween-near 18s linear infinite;
+}
+
+.amw-widget[data-amw-theme="halloween"]:not(.amw-widget-lazy)::after {
+    inset: 0 -10px -140px;
+    background:
+        radial-gradient(circle at 18px 60px, rgba(255, 160, 70, 0.3) 0, rgba(255, 160, 70, 0.3) 0.5px, transparent 1.7px),
+        radial-gradient(circle at 92px 20px, rgba(255, 160, 70, 0.27) 0, rgba(255, 160, 70, 0.27) 0.5px, transparent 1.5px),
+        radial-gradient(circle at 120px 118px, rgba(255, 160, 70, 0.27) 0, rgba(255, 160, 70, 0.27) 0.5px, transparent 1.7px);
+    background-size: 150px 140px;
+    animation: amw-halloween-far 24s linear infinite;
+}
+
+/* Holds still while the visitor reads or reaches the card */
+.amw-widget[data-amw-theme="halloween"]:hover::before,
+.amw-widget[data-amw-theme="halloween"]:hover::after,
+.amw-widget[data-amw-theme="halloween"]:focus-within::before,
+.amw-widget[data-amw-theme="halloween"]:focus-within::after {
+    animation-play-state: paused;
+}
+
+@keyframes amw-halloween-near {
+    to { translate: 0 -180px; }
+}
+
+@keyframes amw-halloween-far {
+    to { translate: 0 -140px; }
 }

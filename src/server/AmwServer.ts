@@ -174,7 +174,7 @@ class AmwServer {
     const store = this.settings.admin.settingsFile ? new FileSettingStore(this.settings.admin.settingsFile, this.cache) : this.cache;
     // The tracking IDs of the former setting serve until the Sites page saves its list
     this.sites = new SiteSettings(this.settings, store, new PartnerTagSettings(store));
-    this.stats = new Stats(this.cache, undefined, () => this.sites.recommendationHosts);
+    this.stats = new Stats(this.cache, undefined, () => this.sites.recommendationHosts, `${this.settings.server.path}/admin`);
     const stuffing = new StuffingSettings(this.settings.stuffing, store);
     const effect = new EffectSettings(this.settings.effect, store);
     const themeTest = new ThemeTestSettings(store);

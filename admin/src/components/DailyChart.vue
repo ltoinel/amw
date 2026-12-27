@@ -7,7 +7,7 @@ import {
 } from 'chart.js';
 import type { DailyStats } from '../api';
 import { theme, themeColor } from '../theme';
-import { baseOptions, chartColors, compact, crosshair, shortDate } from '../chartStyle';
+import { baseOptions, chartColors, compact, crosshair, shortDate, verticalFade } from '../chartStyle';
 
 // Registering only what is used keeps the rest of Chart.js out of the bundle
 ChartJS.register(BarElement, CategoryScale, LinearScale, Legend, Tooltip);
@@ -35,7 +35,7 @@ const data = computed<ChartData<'bar'>>(() => {
   if (props.kind === 'clicks') {
     return {
       labels,
-      datasets: [{ ...BAR, label: 'Clicks', data: props.daily.map(day => day.clicks), backgroundColor: colors.value.clicks, borderRadius: 4 }]
+      datasets: [{ ...BAR, label: 'Clicks', data: props.daily.map(day => day.clicks), backgroundColor: verticalFade(colors.value.clicks, 'ff', '8c'), borderRadius: 6 }]
     };
   }
   const segments: [string, string, number[]][] = [
@@ -54,7 +54,7 @@ const data = computed<ChartData<'bar'>>(() => {
       // The segment above another starts with a gap; only the top of the stack is rounded
       borderWidth: index === 0 ? 0 : { bottom: 2, top: 0, left: 0, right: 0 },
       borderSkipped: false,
-      borderRadius: index === segments.length - 1 ? { topLeft: 4, topRight: 4 } : 0
+      borderRadius: index === segments.length - 1 ? { topLeft: 6, topRight: 6 } : 0
     }))
   };
 });

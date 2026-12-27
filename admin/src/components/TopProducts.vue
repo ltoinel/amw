@@ -74,7 +74,7 @@ function exportCsv(): void {
             <a v-if="safeUrl(product.url)" :href="safeUrl(product.url)" target="_blank" rel="noopener noreferrer">
               {{ product.title || product.value }}
             </a>
-            <span v-else>{{ product.title || 'Not in cache' }}</span>
+            <span v-else>{{ product.title || 'Unknown title' }}</span>
           </td>
           <td><code>{{ product.type === 'keyword' ? `“${product.value}”` : product.value }}</code></td>
           <td class="num">{{ product.impressions.toLocaleString('en-US') }}</td>

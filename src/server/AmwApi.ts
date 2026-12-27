@@ -80,8 +80,11 @@ class ValidationError extends Error {
   }
 }
 
-/** What a source needs to choose the product of a card. */
-type SourceContext = { settings: StuffingConfig; site: string | undefined; pageHash: string; count: number; req: Request; res: Response };
+/** What a source needs to choose the product of a card; `failure` keeps its failed recommendation. */
+type SourceContext = {
+  settings: StuffingConfig; site: string | undefined; pageHash: string; count: number; req: Request; res: Response;
+  failure: { error?: RecommendationError };
+};
 
 /**
  * Serves product data from the Redis cache, falling back to the Amazon Creators API.
@@ -109,6 +112,8 @@ class AmwApi {
   // After a failed search the last list is served from memory meanwhile, rather than every card
   // request reading Redis and searching Amazon again until the circuit breaker opens
   private static readonly DEALS_RETRY_MS: number = 15 * 60 * 1000;
+  // Seconds a product shown instead of a failed recommendation may be cached
+  private static readonly FAILED_RECOMMENDATION_CACHE: number = 300;
   // Stable widget URLs stay short-lived so that existing integrations pick up new releases
   private static readonly WIDGET_CACHE_CONTROL: string = 'public, max-age=3600';
   // Content-hashed widget files never change: a new build produces new names
@@ -442,11 +447,20 @@ class AmwApi {
       return;
     }
     const settings = { ...configured, products: await this.rotate(configured.products, site, `${pageHash}:${draw ?? ''}`) };
-    const none = async () => this.sendNoRecommendation(res);
+    const failure: { error?: RecommendationError } = {};
+    const context: SourceContext = { settings, site, pageHash, count, req, res, failure };
     if (!replacement) {
-      await this.sendFromSources({ settings, site, pageHash, count, req, res }, slot, none);
+      await this.sendFromSources(context, slot, async () => {
+        // Without any product to show instead, a failed recommendation stays a 503, worth retrying
+        if (failure.error) {
+          throw failure.error;
+        }
+        this.sendNoRecommendation(res);
+      });
       return;
     }
+    // A replacement hides its card at once rather than retrying, even after a failure
+    const none = async () => this.sendNoRecommendation(res);
     const showFallback = (index: number) => this.sendFallback(site ?? '', settings.products, index, req, res, none);
     if (slot >= count) {
       // Past the count, nothing may be generated: Claude is only asked for `count` products a page
@@ -454,8 +468,9 @@ class AmwApi {
       return;
     }
     try {
-      await this.sendFromSources({ settings, site, pageHash, count, req, res }, slot, () => showFallback(slot));
+      await this.sendFromSources(context, slot, () => showFallback(slot));
     } catch (error) {
+      // Only a refused page gets here: sendFromSource replaces the other failures itself
       if (!(error instanceof RecommendationError)) {
         throw error;
       }
@@ -517,7 +532,7 @@ class AmwApi {
   private async sendFromSource(
     source: StuffingSource,
     index: number,
-    { settings, site, pageHash, count, req, res }: SourceContext,
+    { settings, site, pageHash, count, req, res, failure }: SourceContext,
     onEmpty: () => Promise<void>
   ): Promise<void> {
     if (source === 'manual') {
@@ -537,7 +552,21 @@ class AmwApi {
       await onEmpty();
       return;
     }
-    const { product: keyword, broader, host } = await this.recommender.recommend(pageHash, req.get('referer'), count, index);
+    let recommendation: Awaited<ReturnType<Recommender['recommend']>>;
+    try {
+      recommendation = await this.recommender.recommend(pageHash, req.get('referer'), count, index);
+    } catch (error) {
+      // A page that may not ask gets no product at all: the refusal must stay visible
+      if (!(error instanceof RecommendationError) || error.kind === 'forbidden') {
+        throw error;
+      }
+      this.log.warn(`Recommendation failed (${error.kind}), trying the other products of the site: ${error.message}`);
+      failure.error = error;
+      res.locals.maxAge = AmwApi.FAILED_RECOMMENDATION_CACHE;
+      await this.sendFallback(site ?? '', settings.products, index, req, res, onEmpty);
+      return;
+    }
+    const { product: keyword, broader, host } = recommendation;
     // Each card takes its own rank, so that several cards do not all show the same product
     const showFallback = () => this.sendFallback(host, settings.products, index, req, res, onEmpty);
     await this.searchInTurn(keyword ? [keyword, ...broader] : [], req, res, showFallback);
@@ -749,8 +778,9 @@ class AmwApi {
     }));
     const kept = new Set(AmwApi.rankDeals(all, '').slice(0, count));
     const found = all.filter(deal => kept.has(deal.asin));
-    await Promise.all(unique.filter(product => kept.has(String(product.asin)))
-      .map(product => this.saveInCache(this.generateCacheKey('id', String(product.asin)), product)));
+    const shown = unique.filter(product => kept.has(String(product.asin)));
+    await Promise.all(shown.map(product => this.saveInCache(this.generateCacheKey('id', String(product.asin)), product)));
+    void this.stats?.rememberFoundTitles(shown);
     this.deals.set(key, found);
     try {
       await this.cache?.set(key, JSON.stringify({ at: Date.now(), deals: found }), 'EX', AmwApi.DEALS_STALE_TTL);
@@ -765,7 +795,7 @@ class AmwApi {
    * statistics, which count Amazon products. The widget shows it without the Amazon marks.
    */
   private sendBanner(res: Response, banner: Banner): void {
-    setPublicCache(res, this.tunables.httpCache);
+    setPublicCache(res, AmwApi.capMaxAge(res, this.tunables.httpCache));
     res.status(200).json({ custom: true, id: banner.id, title: banner.title, image: banner.image, url: banner.url, ...(banner.label ? { label: banner.label } : {}) });
   }
 
@@ -941,7 +971,11 @@ class AmwApi {
     this.breaker.recordSuccess();
     if (product) {
       await this.saveInCache(cacheKey, product);
-      this.stats?.rememberTitle(type as 'id' | 'keyword', value, product.title);
+      if (type === 'id') {
+        this.stats?.rememberTitle(type, value, product.title);
+      } else {
+        void this.stats?.rememberFoundTitles([product]);
+      }
     } else {
       await this.rememberMissing(type, value);
     }
@@ -1026,8 +1060,13 @@ class AmwApi {
   private sendSuccessResponse(res: Response, product: Product): void {
     // Only successes are cacheable: errors keep the no-store default set by AmwServer.
     // Downstream caches must drop the product before it turns 24 hours old.
-    setPublicCache(res, this.maxAgeFor(product));
+    setPublicCache(res, AmwApi.capMaxAge(res, this.maxAgeFor(product)));
     res.status(200).json(product);
+  }
+
+  /** A product shown instead of a failed recommendation must not outlive the failure in the caches. */
+  private static capMaxAge(res: Response, maxAge: number): number {
+    return Math.min(maxAge, typeof res.locals.maxAge === 'number' ? res.locals.maxAge : maxAge);
   }
 
   private maxAgeFor(product: Product): number {
@@ -1178,7 +1217,7 @@ class AmwApi {
     const shared = this.widgetGlobals();
     const prefix = Object.entries(shared).filter(([, value]) => value !== null).map(([name, value]) => `window.${name}=${JSON.stringify(value)};\n`).join('') +
       (hosts.length === 0 ? '' : `window.AMW_ALLOWED_SITES=${JSON.stringify(hosts)};\n`) +
-      (Object.keys(partnerTags).length > 0 ? `window.AMW_PARTNER_TAGS=${JSON.stringify(partnerTags)};\n`.replace(/^/, '') : '') +
+      (Object.keys(partnerTags).length > 0 ? `window.AMW_PARTNER_TAGS=${JSON.stringify(partnerTags)};\n` : '') +
       this.siteGlobals(hosts);
     if (prefix === '') {
       this.sendWidgetFile('widget.js', AmwApi.WIDGET_CACHE_CONTROL, req, res);

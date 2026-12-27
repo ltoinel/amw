@@ -40,6 +40,8 @@ export const MENU_VIEWS = VIEWS.filter(view => !view.hidden);
 /** The views that do not depend on the active site. */
 export const SERVER_VIEWS: ViewId[] = ['settings', 'sites', 'quota', 'aicost'];
 
+/** The headings of the sidebar, each above the first view of its group. */
+export const GROUP_HEADINGS: Partial<Record<ViewId, string>> = { overview: 'Measure', keywords: 'Optimize', quota: 'Every site' };
 
 function viewFromHash(): ViewId {
   const id = window.location.hash.replace(/^#\/?/, '');

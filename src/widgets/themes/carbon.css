@@ -1,0 +1,28 @@
+/* High-tech: a carbon gradient inside a cyan to blue edge, a luminous button */
+.amw-widget[data-amw-theme="carbon"] {
+    --amw-surface: #10151d;
+    --amw-bg: linear-gradient(135deg, #1a212c 0%, #0b0f15 100%) padding-box, linear-gradient(120deg, #22d3ee 0%, #2b3340 38%, #2b3340 62%, #4f7cff 100%) border-box;
+    --amw-border: 1px solid transparent;
+    --amw-radius: 12px;
+    --amw-shadow: 0 1px 2px rgba(10, 16, 28, 0.14), 0 6px 18px rgba(10, 16, 28, 0.14);
+    --amw-shadow-hover: 0 2px 4px rgba(10, 16, 28, 0.16), 0 14px 32px rgba(10, 16, 28, 0.26);
+    --amw-text: #f1f5f9;
+    --amw-text-muted: #9fabbb;
+    --amw-link-hover: #f1f5f9;
+    --amw-focus: #67e8f9;
+    --amw-img-radius: 8px;
+    --amw-btn-radius: 8px;
+    --amw-buy-bg: #38c8ee;
+    --amw-buy-image: linear-gradient(90deg, #38dcf0, #6aa6ff);
+    --amw-buy-text: #06131f;
+    --amw-price: #ffffff;
+    --amw-badge-bg: #0f3542;
+    --amw-badge-text: #7fe9fa;
+    --amw-banner-bg: #17303d;
+    --amw-banner-text: #9beaf7;
+    --amw-lazy-from: #10151d;
+    --amw-lazy-to: #0f3542;
+    --amw-lazy-text: #9fabbb;
+    --amw-lazy-track: #9fabbb;
+    --amw-lazy-head: #67e8f9;
+}

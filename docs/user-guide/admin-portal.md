@@ -90,9 +90,10 @@ Admin:
 
 ## Dashboard
 
-The portal is laid out like a code editor: an **activity bar** on the left (at the
-bottom of the screen on phones) switches between views, those of the active site at the top and
-those of every site (Amazon quota, AI cost, Server settings) at the bottom. The AMW logo and title lead
+An **activity bar** on the left (at the
+bottom of the screen on phones) switches between views, those of the active site at the top, under
+*Measure* and *Optimize*, and those of every site (Amazon quota, AI cost, Server settings) at the bottom. It
+names the views on wide screens and shows their icons alone on narrower ones. The AMW logo and title lead
 back to the overview, and a **title bar** shows the
 current view, the active site with its gear, the period selector (1, 7, 30 or 90 days up to today,
 or **Custom** dates within the last 90 days) and a refresh button. The period applies to every view except the products to replace and the keywords, which
@@ -114,7 +115,7 @@ it.
 | View | Address | Content |
 |---|---|---|
 | **Overview** | `#/overview` | Key figures (visits of the pages with a card in view, counted once per page and browser tab session with no cookie nor identifier, from this version on; impressions, distinct products shown over the period, product requests, share served from the Redis cache, products not found, clicks, overall click-through rate), the hits per day / clicks per day charts, and the daily click-through rate of the site (blank on days without impressions), beside its 5 pages with the most clicks. |
-| **Products** | `#/products` | Most displayed products, or ranked by clicks or CTR with a click on the column header (the server ranks every product before the row limit): impressions, clicks and click-through rate per product, and how long its copy has been in the cache (fetched from Amazon at most 24 hours ago, the exact time on hover; `—` when it is not cached). |
+| **Products** | `#/products` | Most displayed products, or ranked by clicks or CTR with a click on the column header (the server ranks every product before the row limit): impressions, clicks and click-through rate per product, and how long its copy has been in the cache (fetched from Amazon at most 24 hours ago, the exact time on hover; `—` when it is not cached). A product no longer in the cache keeps the last title Amazon returned, without its image and link; *Unknown title* when AMW never kept one. |
 | **Pages** | `#/pages` | Best performing pages: the pages embedding the widget (top 20) with their impressions, clicks and click-through rate. Click a column header to rank them by impressions, clicks or CTR. |
 | **To replace** | `#/notfound` | Products Amazon no longer returns and still requested over the period (by their last failed lookup; the number of failed lookups counts from the first one), with how long they have been missing (hours, then days after 48 h), a link to their Amazon page (product page for an ASIN, search for a keyword) and the pages where they are still embedded. Click the *Failed lookups*, *Missing for* or *Pages* header to rank them. |
 | **AI Recommendation** | `#/keywords` | Pages of the active site with a [widget without an `id`](widget.md#auto) and the Amazon search chosen for them, with a search field. Edit the keywords by hand, or empty them so that the page has no chosen product; see [Keywords](#keywords). *Without keywords*, at the top, keeps the pages left without them. |

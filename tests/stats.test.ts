@@ -785,6 +785,41 @@ describe('Stats titles of the products to replace', () => {
     expect(titles).toEqual({ B000000001: 'From the cache', B000000002: undefined });
   });
 
+  it('titles the displayed products that left the cache, the cached title first', async () => {
+    const redis = createFakeRedis();
+    await redis.set('amw:product:id:B000000001', JSON.stringify({ title: 'Current title' }));
+    const stats = new Stats(redis);
+    stats.rememberTitle('id', 'B000000001', 'Former title');
+    stats.rememberTitle('id', 'B000000002', 'Left the cache');
+    stats.recordViews(['B000000001', 'B000000002', 'B000000003']);
+    await flush();
+
+    const top = await stats.getTopProducts(1, 10);
+    expect(Object.fromEntries(top.map(product => [product.value, product.title])))
+      .toEqual({ B000000001: 'Current title', B000000002: 'Left the cache', B000000003: undefined });
+    expect(top.find(product => product.value === 'B000000002')?.fetchedAt).toBeUndefined();
+  });
+
+  it('remembers the products found by a search, up to a limit', async () => {
+    const redis = createFakeRedis();
+    const stats = new Stats(redis);
+    await stats.rememberFoundTitles([{ asin: 'B000000001', title: 'Found' }, { title: 'Without ASIN' }]);
+    await flush();
+    expect(await redis.hgetall('amw:stats:titles')).toEqual({ 'id:B000000001': 'Found' });
+
+    jest.spyOn(redis, 'hlen').mockResolvedValue(5000);
+    await stats.rememberFoundTitles([{ asin: 'B000000002', title: 'One too many' }]);
+    await flush();
+    expect(await redis.hget('amw:stats:titles', 'id:B000000002')).toBeNull();
+  });
+
+  it('never rejects when the titles cannot be counted', async () => {
+    const redis = createFakeRedis();
+    jest.spyOn(redis, 'hlen').mockRejectedValue(new Error('down'));
+    await expect(new Stats(redis).rememberFoundTitles([{ asin: 'B000000001', title: 't' }])).resolves.toBeUndefined();
+    await expect(new Stats().rememberFoundTitles([])).resolves.toBeUndefined();
+  });
+
   it('never throws without Redis', () => {
     expect(() => new Stats().rememberTitle('id', 'B084DN3XVN', 't')).not.toThrow();
   });
@@ -823,6 +858,53 @@ describe('Stats growth driven by clients (#574)', () => {
     expect(keys).toHaveLength(500);
     expect(await redis.exists('amw:stats:notfound:referers:id:B000000000')).toBe(1);
     expect(await redis.zcard('amw:stats:notfound:firstseen')).toBeLessThanOrEqual(500);
+  });
+
+  describe('lookups sent from the portal', () => {
+    const PORTAL = 'https://blog.example/item/admin/';
+    const POST = 'https://blog.example/post';
+
+    beforeEach(() => {
+      stats = new Stats(redis, () => NOW, ['blog.example'], '/item/admin');
+    });
+
+    it.each([PORTAL, 'https://blog.example/item/admin', 'https://blog.example/Item/Admin/preview'])('does not record %s', async referer => {
+      stats.recordProduct('notfound', 'id', 'B000000001', referer);
+      await flush();
+
+      expect(await redis.exists('amw:stats:notfound')).toBe(0);
+    });
+
+    it('keeps the pages whose path only looks like the portal', async () => {
+      stats.recordProduct('notfound', 'id', 'B000000001', 'https://blog.example/tag/admin/');
+      stats.recordProduct('notfound', 'id', 'B000000001', 'https://blog.example/item/administration/');
+      await flush();
+
+      expect((await stats.getNotFound(10))[0].referers).toHaveLength(2);
+    });
+
+    it('hides those recorded by former versions', async () => {
+      const former = new Stats(redis, () => NOW);
+      former.recordProduct('notfound', 'id', 'B000000001', POST);
+      former.recordProduct('notfound', 'id', 'B000000001', PORTAL);
+      former.recordProduct('notfound', 'keyword', 'lunii', PORTAL);
+      former.recordProduct('notfound', 'keyword', 'lunii', PORTAL);
+      former.recordProduct('notfound', 'keyword', 'lunii', PORTAL);
+      await flush();
+
+      // The limit applies to what is left: the hidden product, the most missed, takes no place
+      expect(await stats.getNotFound(1)).toEqual([
+        expect.objectContaining({ value: 'B000000001', count: 1, referers: [{ url: POST, count: 1 }] })
+      ]);
+    });
+
+    it('still clears the absence of a product found again', async () => {
+      stats.recordProduct('notfound', 'id', 'B000000001', POST);
+      stats.recordProduct('amazon', 'id', 'B000000001', PORTAL);
+      await flush();
+
+      expect(await stats.getNotFound(10)).toEqual([]);
+    });
   });
 
   it.each([

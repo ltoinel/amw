@@ -722,8 +722,25 @@ describe('GET /product?page= through the server', () => {
       expect(res.body.asin).toBe('B0CHOSEN01');
     });
 
-    it('does not replace a refused or failed recommendation', async () => {
+    it('replaces a failed recommendation for a short time, until Claude answers again', async () => {
       const app = createApp();
+      await click(app, 'B0GEEEK001', GEEEK);
+      await flush();
+
+      mockCreate.mockRejectedValue(new Error('credit balance is too low'));
+      const replaced = await request(app).get(url).set('Referer', PAGE);
+      expect(replaced.status).toBe(200);
+      expect(replaced.body.asin).toBe('B0GEEEK001');
+      expect(replaced.headers['cache-control']).toBe('public, max-age=300');
+
+      mockCreate.mockResolvedValue(recommends('panneau solaire'));
+      const recovered = await request(app).get(url).set('Referer', PAGE);
+      expect(recovered.status).toBe(200);
+      expect(mockSearchItems).toHaveBeenCalled();
+    });
+
+    it('does not replace a refused recommendation, nor a failed one when the fallback is off', async () => {
+      const app = createApp({ ...enabled, 'Recommendation.fallback': false });
       await click(app, 'B0GEEEK001', GEEEK);
       await flush();
 

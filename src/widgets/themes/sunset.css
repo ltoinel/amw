@@ -1,0 +1,28 @@
+/* Dusk: a plum to terracotta gradient, a warm cream button */
+.amw-widget[data-amw-theme="sunset"] {
+    --amw-surface: #74264c;
+    --amw-bg: linear-gradient(120deg, #4a1d56 0%, #842a4f 55%, #a33f2e 100%);
+    --amw-border: 1px solid #a45367;
+    --amw-radius: 16px;
+    --amw-shadow: 0 1px 2px rgba(80, 26, 60, 0.14), 0 6px 18px rgba(80, 26, 60, 0.14);
+    --amw-shadow-hover: 0 2px 4px rgba(80, 26, 60, 0.16), 0 14px 32px rgba(80, 26, 60, 0.26);
+    --amw-text: #ffffff;
+    --amw-text-muted: #fbdfd8;
+    --amw-link-hover: #ffffff;
+    --amw-focus: #ffd9a8;
+    --amw-img-radius: 10px;
+    --amw-btn-radius: 999px;
+    --amw-buy-bg: #ffe9d2;
+    --amw-buy-image: linear-gradient(90deg, #ffe3ea, #ffe2b8);
+    --amw-buy-text: #4a1d3e;
+    --amw-price: #ffffff;
+    --amw-badge-bg: #4a1a3f;
+    --amw-badge-text: #ffd3b8;
+    --amw-banner-bg: #4a1a3f;
+    --amw-banner-text: #ffdfd2;
+    --amw-lazy-from: #74264c;
+    --amw-lazy-to: #4a1a3f;
+    --amw-lazy-text: #fbdfd8;
+    --amw-lazy-track: #fbdfd8;
+    --amw-lazy-head: #ffd9a8;
+}

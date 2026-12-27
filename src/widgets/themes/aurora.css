@@ -1,0 +1,28 @@
+/* Northern lights: a deep indigo, violet and teal gradient, a light button */
+.amw-widget[data-amw-theme="aurora"] {
+    --amw-surface: #2c2a6b;
+    --amw-bg: linear-gradient(120deg, #1f2a63 0%, #4b2a86 52%, #0f5566 100%);
+    --amw-border: 1px solid #5a56a6;
+    --amw-radius: 16px;
+    --amw-shadow: 0 1px 2px rgba(31, 32, 90, 0.14), 0 6px 18px rgba(31, 32, 90, 0.14);
+    --amw-shadow-hover: 0 2px 4px rgba(31, 32, 90, 0.16), 0 14px 32px rgba(31, 32, 90, 0.26);
+    --amw-text: #ffffff;
+    --amw-text-muted: #d3d5f5;
+    --amw-link-hover: #ffffff;
+    --amw-focus: #a5f3e6;
+    --amw-img-radius: 10px;
+    --amw-btn-radius: 999px;
+    --amw-buy-bg: #dff5f1;
+    --amw-buy-image: linear-gradient(90deg, #e9e4ff, #c9f5ea);
+    --amw-buy-text: #1c2350;
+    --amw-price: #ffffff;
+    --amw-badge-bg: #1b2150;
+    --amw-badge-text: #a5f3e6;
+    --amw-banner-bg: #1b2150;
+    --amw-banner-text: #d8dcff;
+    --amw-lazy-from: #2c2a6b;
+    --amw-lazy-to: #1b2150;
+    --amw-lazy-text: #d3d5f5;
+    --amw-lazy-track: #d3d5f5;
+    --amw-lazy-head: #a5f3e6;
+}

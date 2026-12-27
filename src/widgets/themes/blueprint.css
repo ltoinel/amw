@@ -1,31 +1,29 @@
-/* A technical drawing: blue sheet, drafting grid, outlined controls */
+/* A technical drawing: navy sheet, a faint drafting grid, squared controls */
 .amw-widget[data-amw-theme="blueprint"] {
-    --amw-font: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
-    --amw-surface: #123a73;
-    --amw-bg: linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px), #123a73;
-    --amw-border: 1px solid #cfe6ff;
-    --amw-radius: 2px;
-    --amw-shadow: none;
-    --amw-shadow-hover: 0 0 0 2px #cfe6ff;
-    --amw-lift: none;
-    --amw-shine: transparent;
+    --amw-font: Bahnschrift, "DIN Alternate", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --amw-surface: #12305a;
+    --amw-bg: linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px), #12305a;
+    --amw-border: 1px solid #33598c;
+    --amw-radius: 4px;
+    --amw-shadow: 0 1px 2px rgba(12, 32, 62, 0.12), 0 4px 12px rgba(12, 32, 62, 0.08);
+    --amw-shadow-hover: 0 2px 4px rgba(12, 32, 62, 0.12), 0 10px 24px rgba(12, 32, 62, 0.18);
     --amw-text: #ffffff;
-    --amw-text-muted: #cfe6ff;
-    --amw-link-hover: #cfe6ff;
+    --amw-text-muted: #b7cdea;
+    --amw-link-hover: #ffffff;
     --amw-focus: #ffffff;
-    --amw-img-bg: #ffffff;
-    --amw-img-radius: 0;
-    --amw-btn-radius: 0;
-    --amw-buy-bg: #cfe6ff;
-    --amw-buy-text: #123a73;
-    --amw-price: #8fe3ff;
-    --amw-badge-bg: #ffffff;
-    --amw-badge-text: #123a73;
-    --amw-banner-bg: #cfe6ff;
-    --amw-banner-text: #123a73;
-    --amw-lazy-from: #123a73;
-    --amw-lazy-to: #1b4c91;
-    --amw-lazy-text: #cfe6ff;
+    --amw-img-radius: 2px;
+    --amw-btn-radius: 2px;
+    --amw-buy-bg: #bcdcff;
+    --amw-buy-image: none;
+    --amw-buy-text: #0f2a50;
+    --amw-price: #ffffff;
+    --amw-badge-bg: #1f4a80;
+    --amw-badge-text: #d3e7ff;
+    --amw-banner-bg: #1f4a80;
+    --amw-banner-text: #d3e7ff;
+    --amw-lazy-from: #12305a;
+    --amw-lazy-to: #1a3d70;
+    --amw-lazy-text: #b7cdea;
     --amw-lazy-track: #5f86bb;
     --amw-lazy-head: #ffffff;
 }

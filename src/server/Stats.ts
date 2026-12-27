@@ -155,6 +155,8 @@ class Stats {
   private static readonly MAX_PAGES_PER_DAY: number = 1000;
   private static readonly MAX_NOT_FOUND: number = 500;
   private static readonly MAX_REFERERS: number = 20;
+  /** Remembered titles past which the products found by a search are no longer added. */
+  private static readonly MAX_FOUND_TITLES: number = 5000;
   private static readonly MAX_REFERER_LENGTH: number = 300;
 
   private static readonly PREFIX: string = 'amw:stats:';
@@ -167,17 +169,21 @@ class Stats {
   private readonly redis: Redis | undefined;
   private readonly now: () => Date;
   private readonly rankedHosts: () => string[];
+  private readonly portalPath: string | undefined;
 
   /**
    * @param rankedHosts The sites whose clicks are ranked per product, a function when the portal
    * can change them. A list of known sites, as the host comes from a client-controlled Referer:
    * any host would let a client create keys at will.
+   * @param portalPath Path of the administration portal (<Server.path>/admin), which embeds no
+   * widget: its lookups are not those of a page.
    */
-  constructor(redis?: Redis, now: () => Date = () => new Date(), rankedHosts: string[] | (() => string[]) = []) {
+  constructor(redis?: Redis, now: () => Date = () => new Date(), rankedHosts: string[] | (() => string[]) = [], portalPath?: string) {
     this.log = getLogger("Stats");
     this.redis = redis;
     this.now = now;
     this.rankedHosts = typeof rankedHosts === 'function' ? rankedHosts : () => rankedHosts;
+    this.portalPath = portalPath?.toLowerCase();
   }
 
   /**
@@ -199,7 +205,14 @@ class Stats {
   public recordProduct(source: HitSource, type: 'id' | 'keyword', value: string, referer?: string): void {
     const page = Stats.cleanReferer(referer);
     // The sample card of the portal is no product of a page: it must never be listed as missing
-    if ((type === 'id' && value === PREVIEW_PRODUCT_ID) || Stats.isPreviewPage(page)) {
+    if (type === 'id' && value === PREVIEW_PRODUCT_ID) {
+      return;
+    }
+    if (this.isPortalPage(page)) {
+      // Still clears the absence: the next visitors are served from the cache, which does not
+      if (source === 'amazon') {
+        this.fireAndForget('recordProduct', redis => this.clearNotFound(redis.multi(), `${type}:${value}`));
+      }
       return;
     }
     this.fireAndForget('recordProduct', redis => {
@@ -236,11 +249,7 @@ class Stats {
         }
       } else if (source === 'amazon') {
         // A product that is found again (e.g. back in the catalogue) no longer needs replacing
-        multi
-          .zrem(this.key('notfound'), member)
-          .zrem(this.key('notfound', 'lastseen'), member)
-          .zrem(this.key('notfound', 'firstseen'), member)
-          .del(this.key('notfound', 'referers', member));
+        this.clearNotFound(multi, member);
       }
 
       return multi;
@@ -258,18 +267,26 @@ class Stats {
     if (trimmed.length === 0) return;
     const multi = redis.multi();
     for (const member of trimmed) {
-      multi
-        .zrem(countKey, member)
-        .zrem(this.key('notfound', 'lastseen'), member)
-        .zrem(this.key('notfound', 'firstseen'), member)
-        .del(this.key('notfound', 'referers', member));
+      this.clearNotFound(multi, member);
     }
     await multi.exec();
   }
 
-  /** Whether this page (as cleanReferer() returns it) is the preview of the portal. */
-  private static isPreviewPage(page: string | null): boolean {
-    return page !== null && new URL(page).pathname.endsWith(PREVIEW_PAGE_PATH);
+  private clearNotFound(multi: ChainableCommander, member: string): ChainableCommander {
+    return multi
+      .zrem(this.key('notfound'), member)
+      .zrem(this.key('notfound', 'lastseen'), member)
+      .zrem(this.key('notfound', 'firstseen'), member)
+      .del(this.key('notfound', 'referers', member));
+  }
+
+  /** Whether this page (as cleanReferer() returns it) belongs to the administration portal. */
+  private isPortalPage(page: string | null): boolean {
+    if (page === null) return false;
+    // Case-insensitive, like the routes of Express
+    const path = new URL(page).pathname.toLowerCase();
+    return path.endsWith(PREVIEW_PAGE_PATH)
+      || (this.portalPath !== undefined && (path === this.portalPath || path.startsWith(`${this.portalPath}/`)));
   }
 
   /**
@@ -302,6 +319,23 @@ class Stats {
       const key = this.key('titles');
       return redis.multi().hset(key, `${type}:${value}`, title).expire(key, Stats.TTL);
     });
+  }
+
+  /**
+   * Same for the products a search returned (keywords, recommendations, deals): their displays are
+   * counted by ASIN, which nobody looked up. As a client can search anything, nothing is added once
+   * MAX_FOUND_TITLES titles are kept.
+   */
+  public async rememberFoundTitles(products: { asin?: unknown; title: string }[]): Promise<void> {
+    const redis = this.readyClient();
+    if (!redis) return;
+    try {
+      if (await redis.hlen(this.key('titles')) >= Stats.MAX_FOUND_TITLES) return;
+    } catch (error) {
+      this.log.debug(`Stats rememberFoundTitles failed: ${error instanceof Error ? error.message : String(error)}`);
+      return;
+    }
+    products.forEach(({ asin, title }) => this.rememberTitle('id', String(asin), title));
   }
 
   /**
@@ -578,10 +612,17 @@ class Stats {
     const cached = top.length > 0
       ? await redis.mget(...top.map(({ member }) => Stats.PRODUCT_CACHE_PREFIX + member))
       : [];
+    const details = cached.map(Stats.productInfo);
+
+    // The cache keeps a product 24 hours at most, its statistics 90 days
+    const untitled = top.map(({ member }) => member).filter((_member, i) => !details[i].title);
+    const remembered = untitled.length > 0 ? await redis.hmget(this.key('titles'), ...untitled) : [];
+    const titles = new Map(untitled.map((member, i) => [member, remembered[i] ?? undefined]));
 
     return top.map(({ member, ...totals }, i) => ({
       ...Stats.splitMember(member),
-      ...Stats.productInfo(cached[i]),
+      ...details[i],
+      title: details[i].title || titles.get(member),
       ...totals
     }));
   }
@@ -768,7 +809,7 @@ class Stats {
    *   product was first seen, as they are not kept per day.
    */
   public async getNotFound(limit: number, site?: string, period?: Period): Promise<NotFoundStats[]> {
-    const products = await this.notFoundProducts(site || period !== undefined ? Stats.MAX_NOT_FOUND : limit);
+    const products = await this.notFoundProducts();
     const dates = period === undefined ? [] : this.lastDays(period);
     const [first, last] = [dates[0], dates[dates.length - 1]];
     return products
@@ -778,9 +819,9 @@ class Stats {
       .slice(0, limit);
   }
 
-  private async notFoundProducts(limit: number): Promise<NotFoundStats[]> {
+  private async notFoundProducts(): Promise<NotFoundStats[]> {
     const redis = this.requireClient();
-    const members = Stats.toPairs(await redis.zrevrange(this.key('notfound'), 0, limit - 1, 'WITHSCORES'));
+    const members = Stats.toPairs(await redis.zrevrange(this.key('notfound'), 0, Stats.MAX_NOT_FOUND - 1, 'WITHSCORES'));
     if (members.length === 0) return [];
 
     const pipeline = redis.pipeline();
@@ -794,18 +835,23 @@ class Stats {
     });
     const results = await this.execOrThrow(pipeline.exec());
 
-    return members.map(([member, count], i) => {
+    return members.flatMap(([member, count], i) => {
       const [lastSeen, firstSeen, referers, title, cached] = results.slice(i * 5, i * 5 + 5);
-      return {
+      const pages = Stats.toPairs(referers);
+      // The lookups of the portal recorded by former versions: their expiry is pushed back by
+      // each miss, so they would stay listed as long as the product is missing
+      const portalCount = pages.reduce((sum, [url, pageCount]) => (this.isPortalPage(url) ? sum + pageCount : sum), 0);
+      if (portalCount > 0 && portalCount >= count) return [];
+      return [{
         ...Stats.splitMember(member),
         title: (title as string | null) ?? Stats.productInfo(cached as string | null).title,
-        count,
+        count: count - portalCount,
         // Null for the entries recorded before the first failed lookup was kept
         firstSeen: Stats.isoDate(firstSeen),
         lastSeen: Stats.isoDate(lastSeen),
-        referers: Stats.toPairs(referers).map(([url, pageCount]) => ({ url, count: pageCount }))
-      };
-    });
+        referers: pages.filter(([url]) => !this.isPortalPage(url)).map(([url, pageCount]) => ({ url, count: pageCount }))
+      }];
+    }).sort((a, b) => b.count - a.count);
   }
 
   /**
