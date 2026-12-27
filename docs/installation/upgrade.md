@@ -3,7 +3,7 @@
 Read the [release notes](https://github.com/ltoinel/amw/releases) first: breaking
 changes are flagged there (Conventional Commits `!` / `BREAKING CHANGE`).
 
-## Upgrading to the next release
+## Upgrading to 5.12
 
 - **Redesigned cards**: the default look and every theme change, with gradients, a larger button
   and the product on its own white tile. The names of the themes and the `--amw-*` variables are
@@ -17,6 +17,15 @@ changes are flagged there (Conventional Commits `!` / `BREAKING CHANGE`).
   corners of the tile, `--amw-shine` only colors the shine effect of the button, and
   `--amw-buy-image` holds the gradient of the button. Set it to `none` along with your own
   `--amw-buy-bg`.
+- **Missing products are replaced**: a card whose product Amazon no longer returns shows another
+  one instead of hiding. The ASIN stays listed under **To replace**. With the AI recommendations
+  on, a page with a missing product costs one Claude analysis, within `Recommendation.dailyLimit`.
+  See [Replacement products](../user-guide/widget.md#replacement).
+- **Failed recommendations are replaced too**: when Claude or the page is unavailable, or the daily
+  limit is reached, the card shows a custom or most clicked product for 5 minutes at most. `503`
+  is only returned when there is nothing to show.
+- **Combined effects**: the appearance effects can be played together (`slide+pulse`), each with its
+  own duration. See [Effect](configuration.md#effect).
 
 ## Upgrading to 5.11
 
