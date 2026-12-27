@@ -18,8 +18,8 @@
     --amw-buy-image: none;
     --amw-buy-text: #fbfbf8;
     --amw-price: #1c1d1f;
-    --amw-badge-bg: #e6e7e1;
-    --amw-badge-text: #1c1d1f;
+    --amw-badge-bg: #b42318;
+    --amw-badge-text: #ffffff;
     --amw-banner-bg: #e6e7e1;
     --amw-banner-text: #3b3d40;
     --amw-lazy-from: #fbfbf8;
@@ -33,7 +33,7 @@
     /* Monospace takes a line or two more, which would push the page when the card loads */
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     border-top: 1px dashed #b4b7b0;
-    padding-top: 8px;
+    padding-top: 6px;
 }
 
 .amw-widget[data-amw-theme="receipt"] .amw-widget-title {

@@ -117,6 +117,8 @@ describe('theme definitions', () => {
       ['savings', tokens['--amw-badge-text'], tokens['--amw-badge-bg']],
       ['label', tokens['--amw-banner-text'], tokens['--amw-banner-bg']],
     ];
+    // The discount has to stand out from the card as a shape, not only be legible (WCAG 1.4.11)
+    expect(contrast(tokens['--amw-badge-bg'], priceBackground)).toBeGreaterThanOrEqual(3);
     // Text over a gradient must hold on each of its colors; a border-box layer only shows as the edge
     const stops = (value: string) => value.split(/,\s*(?=linear-gradient|radial-gradient|repeating-linear-gradient)/)
       .filter(layer => !layer.includes('border-box'))

@@ -15,7 +15,7 @@ embed them.
 | Image | The product's main image, from Amazon's CDN, at the size shown (200 px, 400 px on dense screens), whole on a light background. |
 | Title | The product title, on two lines at most, cut after a whole word. |
 | Price | The price of the first offer, as formatted by Amazon for your marketplace. |
-| Savings badge | `-NN%`, shown only when the offer has a discount. |
+| Savings badge | `-NN%`, large and in a color of its own beside the price, shown only when the offer has a discount. |
 | Call to action | A localized button label (see [Languages](#languages)), with an arrow. On phones the button takes the width of the text. |
 | Last update | When AMW fetched the product from Amazon, formatted with the visitor's locale. A long [cache](caching.md) means an older date. |
 | `#Amazon` ribbon | Corner ribbon telling visitors the link leads to Amazon. |
