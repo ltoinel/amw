@@ -1,7 +1,7 @@
 {
   "name": "amazon-modern-widgets",
   "version": "5.12.0",
-  "description": "Amazon Modern Widgets for Amazon affiliate websites based on Amazon PAAPI v5",
+  "description": "Fast, responsive Amazon product cards for affiliate websites, based on the Amazon Creators API",
   "license": "MIT",
   "author": "Ludovic Toinel",
   "main": "dist/main.js",
@@ -86,8 +86,7 @@
     "widget",
     "blog",
     "affiliation",
-    "paapi",
-    "paapi5-nodejs-sdk",
+    "amazon-creators-api",
     "web",
     "express",
     "typescript",

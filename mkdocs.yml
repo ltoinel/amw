@@ -170,6 +170,7 @@ nav:
       - 🌐 Expose on your blog: installation/reverse-proxy.md
       - ⚙️ Configuration: installation/configuration.md
       - ✅ Verify: installation/verify.md
+      - 📈 Monitoring & backup: installation/operations.md
       - ⬆️ Upgrade: installation/upgrade.md
       - 🩺 Troubleshooting: installation/troubleshooting.md
   - 👩‍💻 Developer guide:

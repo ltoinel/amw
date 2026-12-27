@@ -6,10 +6,10 @@ Only the latest release line receives security fixes.
 
 | Version | Supported |
 | ------- | --------- |
-| 4.x     | ✅        |
-| < 4.0   | ❌        |
+| 5.x     | ✅        |
+| < 5.0   | ❌        |
 
-Docker images (`ltoinel/amw`, `ghcr.io/ltoinel/amw`) and the npm package `amazon-modern-widgets` follow the same policy: upgrade to the latest 4.x release to get fixes.
+Docker images (`ltoinel/amw`, `ghcr.io/ltoinel/amw`) and the npm package `amazon-modern-widgets` follow the same policy: upgrade to the latest 5.x release to get fixes.
 
 ## Reporting a vulnerability
 
@@ -40,6 +40,6 @@ You will be kept informed through the private advisory. Once a fix is released, 
 
 ## Scope
 
-In scope: the AMW server (`src/server`), the browser widget (`src/widgets/widget.js`), the Docker images and the npm package published from this repository, and the GitHub Actions workflows.
+In scope: the AMW server (`src/server`), the administration portal (`admin`), the browser widget (`src/widgets/widget.js`), the Docker images and the npm package published from this repository, and the GitHub Actions workflows.
 
 Out of scope: vulnerabilities in the Amazon Creators API itself, in third-party dependencies without a demonstrated impact on AMW (report them upstream; Dependabot tracks them here), and deployments that ignore the documented configuration (e.g. Redis exposed without authentication).
