@@ -80,10 +80,14 @@ class ValidationError extends Error {
   }
 }
 
-/** What a source needs to choose the product of a card; `failure` keeps its failed recommendation. */
+/**
+ * What a source needs to choose the product of a card; `failure` keeps its failed recommendation,
+ * and `fallback.tried` tells that the fallback products were gone through without finding one.
+ */
 type SourceContext = {
   settings: StuffingConfig; site: string | undefined; pageHash: string; count: number; req: Request; res: Response;
   failure: { error?: RecommendationError };
+  fallback: { tried?: boolean };
 };
 
 /**
@@ -448,7 +452,7 @@ class AmwApi {
     }
     const settings = { ...configured, products: await this.rotate(configured.products, site, `${pageHash}:${draw ?? ''}`) };
     const failure: { error?: RecommendationError } = {};
-    const context: SourceContext = { settings, site, pageHash, count, req, res, failure };
+    const context: SourceContext = { settings, site, pageHash, count, req, res, failure, fallback: {} };
     if (!replacement) {
       await this.sendFromSources(context, slot, async () => {
         // Without any product to show instead, a failed recommendation stays a 503, worth retrying
@@ -468,7 +472,9 @@ class AmwApi {
       return;
     }
     try {
-      await this.sendFromSources(context, slot, () => showFallback(slot));
+      // A recommendation that found nothing went through the fallback products from the rank of
+      // the card or before: a second pass would only count them twice among the products not found
+      await this.sendFromSources(context, slot, () => (context.fallback.tried ? none() : showFallback(slot)));
     } catch (error) {
       // Only a refused page gets here: sendFromSource replaces the other failures itself
       if (!(error instanceof RecommendationError)) {
@@ -532,9 +538,13 @@ class AmwApi {
   private async sendFromSource(
     source: StuffingSource,
     index: number,
-    { settings, site, pageHash, count, req, res, failure }: SourceContext,
+    { settings, site, pageHash, count, req, res, failure, fallback }: SourceContext,
     onEmpty: () => Promise<void>
   ): Promise<void> {
+    const afterFallback = async () => {
+      fallback.tried = true;
+      await onEmpty();
+    };
     if (source === 'manual') {
       await this.sendChosen(settings.products, index, req, res, onEmpty, settings.banners ?? []);
       return;
@@ -556,19 +566,20 @@ class AmwApi {
     try {
       recommendation = await this.recommender.recommend(pageHash, req.get('referer'), count, index);
     } catch (error) {
-      // A page that may not ask gets no product at all: the refusal must stay visible
+      // A page that may not ask gets no product at all: the refusal must stay visible. Only a
+      // replacement, which shows a product whatever the sources, then takes the fallback products
       if (!(error instanceof RecommendationError) || error.kind === 'forbidden') {
         throw error;
       }
       this.log.warn(`Recommendation failed (${error.kind}), trying the other products of the site: ${error.message}`);
       failure.error = error;
       res.locals.maxAge = AmwApi.FAILED_RECOMMENDATION_CACHE;
-      await this.sendFallback(site ?? '', settings.products, index, req, res, onEmpty);
+      await this.sendFallback(site ?? '', settings.products, index, req, res, afterFallback);
       return;
     }
     const { product: keyword, broader, host } = recommendation;
     // Each card takes its own rank, so that several cards do not all show the same product
-    const showFallback = () => this.sendFallback(host, settings.products, index, req, res, onEmpty);
+    const showFallback = () => this.sendFallback(host, settings.products, index, req, res, afterFallback);
     await this.searchInTurn(keyword ? [keyword, ...broader] : [], req, res, showFallback);
   }
 
