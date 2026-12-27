@@ -806,6 +806,15 @@ describe('Tables', () => {
     expect(wrapper.findAll('tbody tr')[3].findAll('td').at(-1)?.attributes('title')).toBe('Not in cache');
   });
 
+  test('TopProducts shows the remembered title of a product no longer cached', () => {
+    const product = (value: string, title?: string) =>
+      ({ product: `id:${value}`, type: 'id' as const, value, title, impressions: 1, clicks: 0, ctr: 0 });
+    const wrapper = mount(TopProducts, {
+      props: { products: [product('B000000001', 'Arduino Uno'), product('B000000002')], sort: 'impressions' }
+    });
+    expect(wrapper.findAll('td.product').map(cell => cell.text())).toEqual(['Arduino Uno', 'Unknown title']);
+  });
+
   test('TopProducts ranks by the column clicked, as the server sorts', async () => {
     const wrapper = mount(TopProducts, {
       props: { products: [{ product: 'id:B000000001', type: 'id' as const, value: 'B000000001', title: 'A', impressions: 2, clicks: 1, ctr: 0.5 }], sort: 'impressions' }

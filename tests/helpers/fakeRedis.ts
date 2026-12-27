@@ -31,6 +31,8 @@ export class FakeRedis {
     const prefix = pattern.replace(/\*$/, '');
     return ['0', [...this.data.keys()].filter(key => key.startsWith(prefix))] as [string, string[]];
   }
+  async hlen(key: string) { return Object.keys(this.hgetall(key)).length; }
+  async hmget(key: string, ...fields: string[]) { return fields.map(field => this.hget(key, field)); }
   async exists(key: string) { return this.data.has(key) ? 1 : 0; }
   async flushall() { this.data.clear(); this.expiries.clear(); return 'OK'; }
   async ttl(key: string) {
