@@ -785,6 +785,41 @@ describe('Stats titles of the products to replace', () => {
     expect(titles).toEqual({ B000000001: 'From the cache', B000000002: undefined });
   });
 
+  it('titles the displayed products that left the cache, the cached title first', async () => {
+    const redis = createFakeRedis();
+    await redis.set('amw:product:id:B000000001', JSON.stringify({ title: 'Current title' }));
+    const stats = new Stats(redis);
+    stats.rememberTitle('id', 'B000000001', 'Former title');
+    stats.rememberTitle('id', 'B000000002', 'Left the cache');
+    stats.recordViews(['B000000001', 'B000000002', 'B000000003']);
+    await flush();
+
+    const top = await stats.getTopProducts(1, 10);
+    expect(Object.fromEntries(top.map(product => [product.value, product.title])))
+      .toEqual({ B000000001: 'Current title', B000000002: 'Left the cache', B000000003: undefined });
+    expect(top.find(product => product.value === 'B000000002')?.fetchedAt).toBeUndefined();
+  });
+
+  it('remembers the products found by a search, up to a limit', async () => {
+    const redis = createFakeRedis();
+    const stats = new Stats(redis);
+    await stats.rememberFoundTitles([{ asin: 'B000000001', title: 'Found' }, { title: 'Without ASIN' }]);
+    await flush();
+    expect(await redis.hgetall('amw:stats:titles')).toEqual({ 'id:B000000001': 'Found' });
+
+    jest.spyOn(redis, 'hlen').mockResolvedValue(5000);
+    await stats.rememberFoundTitles([{ asin: 'B000000002', title: 'One too many' }]);
+    await flush();
+    expect(await redis.hget('amw:stats:titles', 'id:B000000002')).toBeNull();
+  });
+
+  it('never rejects when the titles cannot be counted', async () => {
+    const redis = createFakeRedis();
+    jest.spyOn(redis, 'hlen').mockRejectedValue(new Error('down'));
+    await expect(new Stats(redis).rememberFoundTitles([{ asin: 'B000000001', title: 't' }])).resolves.toBeUndefined();
+    await expect(new Stats().rememberFoundTitles([])).resolves.toBeUndefined();
+  });
+
   it('never throws without Redis', () => {
     expect(() => new Stats().rememberTitle('id', 'B084DN3XVN', 't')).not.toThrow();
   });

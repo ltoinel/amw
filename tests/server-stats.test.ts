@@ -96,6 +96,19 @@ describe('Statistics through the server', () => {
     expect(daily.body[0].notfound).toBe(1);
   });
 
+  it('titles a displayed product that was found by keywords', async () => {
+    const app = createApp({ 'Redis.enabled': true, 'Admin.enabled': true });
+    mockSearchItems.mockResolvedValueOnce({ searchResult: { items: [createAmazonItem()] } });
+    expect((await request(app).get('/amw/product?keyword=arduino')).status).toBe(200);
+    expect((await request(app).post('/amw/view?ids=B084DN3XVN')).status).toBe(204);
+    await flush();
+
+    // Cached under its keywords only, while the display is counted by ASIN
+    const products = await request(app).get('/amw/admin/api/stats/products').set(await login(app));
+    expect(products.body).toEqual([expect.objectContaining({ value: 'B084DN3XVN', title: 'Arduino Uno R3', impressions: 1 })]);
+    expect(products.body[0]).not.toHaveProperty('fetchedAt');
+  });
+
   it('accepts click beacons without Redis and rejects invalid ASINs', async () => {
     const app = createApp();
     expect((await request(app).post('/amw/click?id=B084DN3XVN')).status).toBe(204);

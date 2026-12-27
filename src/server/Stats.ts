@@ -155,6 +155,8 @@ class Stats {
   private static readonly MAX_PAGES_PER_DAY: number = 1000;
   private static readonly MAX_NOT_FOUND: number = 500;
   private static readonly MAX_REFERERS: number = 20;
+  /** Remembered titles past which the products found by a search are no longer added. */
+  private static readonly MAX_FOUND_TITLES: number = 5000;
   private static readonly MAX_REFERER_LENGTH: number = 300;
 
   private static readonly PREFIX: string = 'amw:stats:';
@@ -302,6 +304,23 @@ class Stats {
       const key = this.key('titles');
       return redis.multi().hset(key, `${type}:${value}`, title).expire(key, Stats.TTL);
     });
+  }
+
+  /**
+   * Same for the products a search returned (keywords, recommendations, deals): their displays are
+   * counted by ASIN, which nobody looked up. As a client can search anything, nothing is added once
+   * MAX_FOUND_TITLES titles are kept.
+   */
+  public async rememberFoundTitles(products: { asin?: unknown; title: string }[]): Promise<void> {
+    const redis = this.readyClient();
+    if (!redis) return;
+    try {
+      if (await redis.hlen(this.key('titles')) >= Stats.MAX_FOUND_TITLES) return;
+    } catch (error) {
+      this.log.debug(`Stats rememberFoundTitles failed: ${error instanceof Error ? error.message : String(error)}`);
+      return;
+    }
+    products.forEach(({ asin, title }) => this.rememberTitle('id', String(asin), title));
   }
 
   /**
@@ -578,10 +597,17 @@ class Stats {
     const cached = top.length > 0
       ? await redis.mget(...top.map(({ member }) => Stats.PRODUCT_CACHE_PREFIX + member))
       : [];
+    const details = cached.map(Stats.productInfo);
+
+    // The cache keeps a product 24 hours at most, its statistics 90 days
+    const untitled = top.map(({ member }) => member).filter((_member, i) => !details[i].title);
+    const remembered = untitled.length > 0 ? await redis.hmget(this.key('titles'), ...untitled) : [];
+    const titles = new Map(untitled.map((member, i) => [member, remembered[i] ?? undefined]));
 
     return top.map(({ member, ...totals }, i) => ({
       ...Stats.splitMember(member),
-      ...Stats.productInfo(cached[i]),
+      ...details[i],
+      title: details[i].title || titles.get(member),
       ...totals
     }));
   }

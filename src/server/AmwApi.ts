@@ -719,8 +719,9 @@ class AmwApi {
     }));
     const kept = new Set(AmwApi.rankDeals(all, '').slice(0, count));
     const found = all.filter(deal => kept.has(deal.asin));
-    await Promise.all(unique.filter(product => kept.has(String(product.asin)))
-      .map(product => this.saveInCache(this.generateCacheKey('id', String(product.asin)), product)));
+    const shown = unique.filter(product => kept.has(String(product.asin)));
+    await Promise.all(shown.map(product => this.saveInCache(this.generateCacheKey('id', String(product.asin)), product)));
+    void this.stats?.rememberFoundTitles(shown);
     this.deals.set(key, found);
     try {
       await this.cache?.set(key, JSON.stringify({ at: Date.now(), deals: found }), 'EX', AmwApi.DEALS_STALE_TTL);
@@ -911,7 +912,11 @@ class AmwApi {
     this.breaker.recordSuccess();
     if (product) {
       await this.saveInCache(cacheKey, product);
-      this.stats?.rememberTitle(type as 'id' | 'keyword', value, product.title);
+      if (type === 'id') {
+        this.stats?.rememberTitle(type, value, product.title);
+      } else {
+        void this.stats?.rememberFoundTitles([product]);
+      }
     } else {
       await this.rememberMissing(type, value);
     }
