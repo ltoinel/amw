@@ -825,6 +825,53 @@ describe('Stats growth driven by clients (#574)', () => {
     expect(await redis.zcard('amw:stats:notfound:firstseen')).toBeLessThanOrEqual(500);
   });
 
+  describe('lookups sent from the portal', () => {
+    const PORTAL = 'https://blog.example/item/admin/';
+    const POST = 'https://blog.example/post';
+
+    beforeEach(() => {
+      stats = new Stats(redis, () => NOW, ['blog.example'], '/item/admin');
+    });
+
+    it.each([PORTAL, 'https://blog.example/item/admin', 'https://blog.example/Item/Admin/preview'])('does not record %s', async referer => {
+      stats.recordProduct('notfound', 'id', 'B000000001', referer);
+      await flush();
+
+      expect(await redis.exists('amw:stats:notfound')).toBe(0);
+    });
+
+    it('keeps the pages whose path only looks like the portal', async () => {
+      stats.recordProduct('notfound', 'id', 'B000000001', 'https://blog.example/tag/admin/');
+      stats.recordProduct('notfound', 'id', 'B000000001', 'https://blog.example/item/administration/');
+      await flush();
+
+      expect((await stats.getNotFound(10))[0].referers).toHaveLength(2);
+    });
+
+    it('hides those recorded by former versions', async () => {
+      const former = new Stats(redis, () => NOW);
+      former.recordProduct('notfound', 'id', 'B000000001', POST);
+      former.recordProduct('notfound', 'id', 'B000000001', PORTAL);
+      former.recordProduct('notfound', 'keyword', 'lunii', PORTAL);
+      former.recordProduct('notfound', 'keyword', 'lunii', PORTAL);
+      former.recordProduct('notfound', 'keyword', 'lunii', PORTAL);
+      await flush();
+
+      // The limit applies to what is left: the hidden product, the most missed, takes no place
+      expect(await stats.getNotFound(1)).toEqual([
+        expect.objectContaining({ value: 'B000000001', count: 1, referers: [{ url: POST, count: 1 }] })
+      ]);
+    });
+
+    it('still clears the absence of a product found again', async () => {
+      stats.recordProduct('notfound', 'id', 'B000000001', POST);
+      stats.recordProduct('amazon', 'id', 'B000000001', PORTAL);
+      await flush();
+
+      expect(await stats.getNotFound(10)).toEqual([]);
+    });
+  });
+
   it.each([
     ['the sample card', 'B0PREVIEW1', 'https://blog.example/post'],
     ['any card of the preview page', 'B000000001', 'https://amw.example/amw/admin/preview?theme=neon'],
