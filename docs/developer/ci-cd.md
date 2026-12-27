@@ -49,7 +49,7 @@ Check workflow changes locally with [actionlint](https://github.com/rhysd/action
 | 🧪 Tests & Linting | `npm ci`, `npm run lint`, `npm run build`, `npm run test:ci` (coverage thresholds enforced, Jest for the server and Vitest for the admin portal), coverage summary and report artifact |
 | 🔒 Security Audit | `npm audit --audit-level high` on the lockfiles of the server and of the admin portal, nothing installed |
 | 🐳 Docker Build Test | builds `docker/Dockerfile`, runs `scripts/test-docker.sh --no-build` on that image (container start and health check, read-only and without capabilities) and scans the image with Trivy (fails on fixable high/critical vulnerabilities) |
-| 🌐 End-to-End Tests | with a Redis service: `npm run test:e2e`, then `npx playwright install --only-shell chromium` and `npm run test:e2e:browser`; Playwright traces uploaded on failure |
+| 🌐 End-to-End Tests | with a Redis service: `npm run test:e2e`, then `npx playwright install --with-deps --only-shell chromium firefox webkit` and `npm run test:e2e:browser`; Playwright traces uploaded on failure |
 | ✅ Quality Gate | fails unless the four jobs above succeeded |
 
 The weekly run (Monday, 04:17 UTC, on `develop`) only runs the Docker job, without its cache: it

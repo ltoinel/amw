@@ -1078,36 +1078,54 @@
 
     // Must match the slots accepted by Schemas.ts
     const MAX_SLOT = 9;
-    // By page, as a single-page application goes from one to the next without reloading the script
-    const replacementSlots = new Set();
+    // The card holding each rank, by page: a single-page application goes from one page to the
+    // next without reloading the script, and comes back to a page with new elements
+    const replacementSlots = new Map();
 
-    /** The first rank no card of the page uses, or null when all are taken. */
-    function takeReplacementSlot() {
+    /**
+     * The first rank, from `from` on, that no card of the page uses, or null when all are taken.
+     * The rank of a card that left the page is free again, and a card loaded again takes its own
+     * back: a page shown twice keeps its replacements, and never runs out of ranks.
+     */
+    function takeReplacementSlot(widgetElement, from) {
+        replacementSlots.forEach((holder, key) => {
+            if (!document.documentElement.contains(holder)) replacementSlots.delete(key);
+        });
         const cards = Array.from(document.querySelectorAll('.amw, .amw-widget'));
         const automatic = cards.filter(card => !card.id).map(card => Number(card.getAttribute('data-amw-slot')) || 0);
         const pageHash = getPageHash();
-        for (let slot = 0; slot <= MAX_SLOT; slot++) {
+        for (let slot = from; slot <= MAX_SLOT; slot++) {
             const key = `${pageHash}:${slot}`;
-            if (automatic.indexOf(slot) === -1 && !replacementSlots.has(key)) {
-                replacementSlots.add(key);
+            const holder = replacementSlots.get(key);
+            if (automatic.indexOf(slot) === -1 && (holder === undefined || holder === widgetElement)) {
+                replacementSlots.set(key, widgetElement);
                 return slot;
             }
         }
         return null;
     }
 
-    /** Whether a card shows this product, or will once it scrolls into view. */
-    function isOnPage(asin) {
+    /** What tells a product or a banner of the site from the others on a page, or null. */
+    function shownKey(product) {
+        if (product.custom === true) {
+            return typeof product.id === 'string' && product.id ? `banner:${product.id}` : null;
+        }
+        return product.asin || null;
+    }
+
+    /** Whether a card shows this product or banner, or will once it scrolls into view. */
+    function isOnPage(key) {
         return Array.from(document.querySelectorAll('.amw, .amw-widget'))
-            .some(card => card.id === asin || card.getAttribute('data-amw-asin') === asin);
+            .some(card => card.id === key || card.getAttribute('data-amw-asin') === key || card.getAttribute('data-amw-shown') === key);
     }
 
     /**
      * Fills a widget whose product Amazon does not know with one the server chooses for the page,
      * which no other card shows; hides it when there is none left.
+     * @param from The first rank to ask for: past the one whose product is already on the page.
      */
-    function loadReplacement(widgetElement, missingId, language) {
-        const slot = takeReplacementSlot();
+    function loadReplacement(widgetElement, missingId, language, from) {
+        const slot = takeReplacementSlot(widgetElement, from || 0);
         if (slot === null) {
             hideWidget(widgetElement);
             return;
@@ -1120,8 +1138,9 @@
                 debugLog(`No replacement for product ${missingId}, widget hidden`);
                 return;
             }
-            if (product.asin && isOnPage(product.asin)) {
-                loadReplacement(widgetElement, missingId, language);
+            const key = shownKey(product);
+            if (key && isOnPage(key)) {
+                loadReplacement(widgetElement, missingId, language, slot + 1);
                 return;
             }
             widgetElement.setAttribute('data-amw-replacement', missingId);
@@ -1142,6 +1161,7 @@
         // Left by an earlier load of the same element
         widgetElement.removeAttribute('data-amw-replacement');
         widgetElement.removeAttribute('data-amw-asin');
+        widgetElement.removeAttribute('data-amw-shown');
         // A cached product is rendered synchronously, without a spinner frame
         const cached = getCachedProduct(cacheKey);
         if (cached) {
@@ -1390,6 +1410,10 @@
         const button = widgetElement.querySelector('.amw-widget-btn-warning');
         if (button) button.textContent = typeof banner.label === 'string' && banner.label ? banner.label : (lang.learn_more || lang.buy);
         widgetElement.classList.add('amw-widget-custom');
+        const key = shownKey(banner);
+        if (key) {
+            widgetElement.setAttribute('data-amw-shown', key);
+        }
 
         widgetElement.querySelector('.amw-widget-spinner').style.display = 'none';
         img.style.display = image ? 'block' : 'none';

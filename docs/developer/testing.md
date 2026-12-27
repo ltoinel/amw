@@ -6,7 +6,7 @@ AMW has three layers of automated tests, all run by CI on every pull request.
 |---|---|---|---|
 | Unit | `npm test` (`npm run test:ci` in CI, with coverage) | the real `src/` modules, with mocked `config`, Redis and Amazon SDK | `tests/*.test.ts` |
 | API end-to-end | `npm run test:e2e` | the compiled server (`dist/main.js`) and a mock Amazon API | `tests/e2e/*.e2e.test.ts` |
-| Browser end-to-end | `npm run test:e2e:browser` | Chromium (Playwright) rendering the widget and the admin portal from the compiled server | `tests/e2e/browser/*.spec.ts` |
+| Browser end-to-end | `npm run test:e2e:browser` | Chromium, Firefox, WebKit (Safari) and an emulated iPhone (Playwright) rendering the widget, and Chromium the admin portal, from the compiled server | `tests/e2e/browser/*.spec.ts` |
 
 ## Unit tests
 
@@ -53,8 +53,8 @@ The README coverage badge shows the line coverage of `develop`, published by the
 ```bash
 npm run build                 # the e2e suites run dist/main.js
 npm run test:e2e              # API suites
-npx playwright install --with-deps chromium   # once
-npm run test:e2e:browser      # browser suite
+npx playwright install --with-deps chromium firefox webkit   # once
+npm run test:e2e:browser      # browser suite, add -- --project=webkit for a single browser
 ```
 
 - `tests/e2e/support/mockAmazonApi.ts` is a small Express stand-in for the Creators API
@@ -72,6 +72,10 @@ npm run test:e2e:browser      # browser suite
 - The browser suite serves a blog article from the AMW origin, checks the rendered card
   (title, price, savings badge, `sponsored` link) and that `javascript:` URLs and HTML
   from the API or the element id are neutralized.
+- It also checks every theme on desktop and mobile widths, lazy loading, the appearance effects,
+  the click and view beacons, and a browser that blocks the storage. `widget.spec.ts` runs in
+  the four browsers. Playwright's WebKit is the engine of Safari, not Safari itself: it does not
+  cover what Apple adds, such as content blockers.
 - `admin.spec.ts` signs in to the portal, opens its views in light and dark, and fails on any
   script or `Content-Security-Policy` error and on any serious accessibility violation (axe).
   With `REDIS_HOST` set, it covers the views with their statistics.

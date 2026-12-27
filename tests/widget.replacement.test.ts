@@ -100,6 +100,35 @@ describe('replacement of a product Amazon does not know', () => {
     expect(document.querySelector('.amw-widget-error')).toBeNull();
   });
 
+  it('keeps the replacement of a page shown again without reloading the script', async () => {
+    serve([], ['B0REPLACE1', 'B0REPLACE2']);
+    await load('<div class="amw" id="B00GONE001"></div>');
+    // A single-page application: the article leaves the page, then comes back with new elements
+    for (let visit = 0; visit < 12; visit++) {
+      document.body.innerHTML = '';
+      await settle();
+      document.body.innerHTML = '<div class="amw" id="B00GONE001"></div>';
+      await settle();
+    }
+
+    expect(captions()).toEqual(['Produit B0REPLACE1']);
+    expect(cards()[0].hidden).toBe(false);
+    // Asked once: the next visits read the rank of the card from the session cache
+    expect(urls().filter(url => url.includes('replacement=1'))).toHaveLength(1);
+  });
+
+  it('skips a banner another replaced card of the page shows', async () => {
+    const banner = { custom: true, id: 'promo', title: 'Notre guide', image: 'https://www.geeek.org/guide.jpg', url: 'https://www.geeek.org/guide/' };
+    fetchMock.mockImplementation((url: string) => {
+      const query = new URL(url).searchParams;
+      if (query.get('id')) return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve({}) });
+      const body = Number(query.get('slot') ?? 0) < 2 ? banner : productOf('B0REPLACE3');
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) });
+    });
+    await load('<div class="amw" id="B00GONE001"></div><div class="amw" id="B00GONE002"></div>');
+    expect(captions().sort()).toEqual(['Notre guide', 'Produit B0REPLACE3']);
+  });
+
   it('stops after the last slot when every candidate is already on the page', async () => {
     serve(['B0PRESENT1'], Array(10).fill('B0PRESENT1'));
     await load('<div class="amw" id="B0PRESENT1"></div><div class="amw" id="B00GONE001"></div>');
