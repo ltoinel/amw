@@ -200,7 +200,7 @@ describe('Stuffing settings', () => {
 
 describe('Effect settings', () => {
   it('shows no effect by default', () => {
-    expect(loadSettings(source()).effect).toEqual({ mode: 'none', effects: ['none', 'fade', 'slide', 'zoom', 'pulse', 'shine'] });
+    expect(loadSettings(source()).effect).toEqual({ mode: 'none', effects: ['none', 'fade', 'slide', 'zoom', 'pulse', 'shine', 'reveal', 'dwell'] });
   });
 
   it('refuses to start with an unknown effect', () => {

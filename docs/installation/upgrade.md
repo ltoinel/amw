@@ -3,6 +3,15 @@
 Read the [release notes](https://github.com/ltoinel/amw/releases) first: breaking
 changes are flagged there (Conventional Commits `!` / `BREAKING CHANGE`).
 
+## Upgrading to 5.13
+
+- **Two new effects**, `reveal` and `dwell`, which play when the reader looks at the card. See
+  [Appearance effects](../user-guide/widget.md#effects). With `Effect.mode: compare` in the
+  configuration file, both join the effects compared: choose the variants in the portal to keep
+  the groups you had.
+- **Old price**: `/product` gives an optional `oldPrice`. The products already in the cache get it
+  when they are next fetched from Amazon; until then `reveal` only animates the discount.
+
 ## Upgrading to 5.12
 
 - **Redesigned cards**: the default look and every theme change, with gradients, a larger button

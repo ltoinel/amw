@@ -47,7 +47,8 @@ function buildItem(asin: string, title: string, savings = 17) {
       listings: [{
         price: {
           money: { amount: 49.99, currency: 'EUR', displayAmount: '49,99 €' },
-          savings: { money: { amount: 10, currency: 'EUR', displayAmount: '10,00 €' }, percentage: savings }
+          savings: { money: { amount: 10, currency: 'EUR', displayAmount: '10,00 €' }, percentage: savings },
+          savingBasis: { money: { amount: 59.99, currency: 'EUR', displayAmount: '59,99 €' }, savingBasisType: 'WAS_PRICE' }
         }
       }]
     }
@@ -80,6 +81,8 @@ function buildCatalogItem(asin: string, entry: CatalogEntry) {
   const listing = item.offersV2.listings[0];
   listing.price.money.displayAmount = entry.price ?? '';
   listing.price.savings.percentage = entry.savings ?? 0;
+  const amount = Number.parseFloat((entry.price ?? '').replace(',', '.'));
+  listing.price.savingBasis.money.displayAmount = `${(amount / (1 - (entry.savings ?? 0) / 100)).toFixed(2).replace('.', ',')} €`;
   return {
     ...item,
     offersV2: {

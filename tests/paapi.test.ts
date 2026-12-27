@@ -231,6 +231,18 @@ describe('Paapi.buildProduct', () => {
     });
   });
 
+  it('gives the old price of a discounted offer only', () => {
+    const listing = (percentage: number, savingBasis?: object) => createAmazonItem({
+      offersV2: { listings: [{ price: { money: { displayAmount: '10,00 €' }, savings: { percentage }, savingBasis } }] },
+    });
+    const basis = { money: { displayAmount: '12,50 €' } };
+
+    expect(createPaapi().buildProduct(listing(20, basis)).oldPrice).toBe('12,50 €');
+    expect(createPaapi().buildProduct(listing(0, basis)).oldPrice).toBeUndefined();
+    expect(createPaapi().buildProduct(listing(20)).oldPrice).toBeUndefined();
+    expect(createPaapi().buildProduct(listing(20, { money: {} })).oldPrice).toBeUndefined();
+  });
+
   it.each([undefined, '', 'eur', 'EURO'])('leaves out a currency %p that is not an ISO 4217 code', (currency) => {
     const item = createAmazonItem({
       offersV2: { listings: [{ price: { money: { displayAmount: '10,00 €', currency } } }] },

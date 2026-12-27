@@ -363,6 +363,8 @@ class Paapi {
       price: -1,
       timestamp: Date.now(),
       savings: 0,
+      // The price Amazon counts the discount from, formatted as the price: absent without a discount
+      oldPrice: undefined as string | undefined,
       // ISO 4217 code of the listing price, for the structured data: absent without a price
       currency: undefined as string | undefined,
       // The end of the flash sale of the first listing, as an ISO date: absent when it has none
@@ -395,6 +397,10 @@ class Paapi {
         }
         if (price.savings) {
           product.savings = price.savings.percentage;
+          const oldPrice = price.savingBasis?.money?.displayAmount;
+          if (product.savings > 0 && typeof oldPrice === 'string' && oldPrice !== '') {
+            product.oldPrice = oldPrice;
+          }
         }
       }
 

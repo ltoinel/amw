@@ -18,10 +18,11 @@ const THEMES = ['default', 'native', 'shelf', 'receipt', 'blueprint', 'outdoor',
 const EFFECTS = [
   { id: 'none', label: 'None' }, { id: 'fade', label: 'Fade in' }, { id: 'slide', label: 'Slide up' },
   { id: 'zoom', label: 'Zoom in' }, { id: 'pulse', label: 'Button pulse' },
-  { id: 'shine', label: 'Button shine' }
+  { id: 'shine', label: 'Button shine' }, { id: 'reveal', label: 'Discount reveal' },
+  { id: 'dwell', label: 'Button shine once read' }
 ];
 // The animation length of each effect in widget.css, in seconds, and the bounds the server accepts
-const EFFECT_DURATIONS: Record<string, number> = { fade: 0.5, slide: 0.5, zoom: 0.4, pulse: 0.8, shine: 0.8 };
+const EFFECT_DURATIONS: Record<string, number> = { fade: 0.5, slide: 0.5, zoom: 0.4, pulse: 0.8, shine: 0.8, reveal: 1.4, dwell: 0.8 };
 const MIN_DURATION = 0.1;
 const MAX_DURATION = 3;
 const LABELS: { id: ButtonLabel; label: string }[] = [

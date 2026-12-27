@@ -65,6 +65,7 @@ curl "https://your-site.example/item/product?keyword=arduino"
 | `price` | Price of the first offer as formatted by Amazon, or `-1` when there is no offer. |
 | `timestamp` | Time AMW fetched the product from Amazon (milliseconds since epoch). |
 | `savings` | Discount percentage of the first offer, `0` when none. |
+| `oldPrice` | The price Amazon counts the discount from, formatted like `price`. Absent without a discount or when Amazon does not give it. |
 
 **Errors**
 

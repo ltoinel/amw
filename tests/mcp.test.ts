@@ -33,7 +33,7 @@ const PASSWORD = 'correct horse battery';
 // As long as AdminApi.MIN_SECRET_LENGTH asks for
 const SECRET = 'test-secret-0123456789abcdef0123456789';
 const TOKEN = 'a'.repeat(40);
-const EFFECTS = ['none', 'fade', 'slide', 'zoom', 'pulse', 'shine'];
+const EFFECTS = ['none', 'fade', 'slide', 'zoom', 'pulse', 'shine', 'reveal', 'dwell'];
 
 describe('MCP configuration', () => {
   afterEach(() => {
