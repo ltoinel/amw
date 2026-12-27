@@ -407,6 +407,7 @@ th button.sort .icon { width: 14px; height: 14px; }
 .uplift-interval, .verdict-wait { display: block; font-size: 0.8rem; }
 td.product { display: flex; align-items: center; gap: 10px; min-width: 260px; }
 td.product img { width: 44px; height: 44px; padding: 3px; object-fit: contain; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-control); flex: none; }
+td.product .product-placeholder { width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); background: var(--surface-hover); border: 1px solid var(--border); border-radius: var(--radius-control); flex: none; }
 .referers { margin: 0; padding: 0; list-style: none; word-break: break-all; }
 td.page { word-break: break-all; min-width: 260px; }
 /* Beside a chart: the figures must fit without scrolling */

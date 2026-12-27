@@ -825,6 +825,7 @@ describe('Tables', () => {
     const cells = wrapper.findAll('td').map(cell => cell.text());
     expect(cells).toEqual(['Arduino Uno', 'B084DN3XVN', '1,200', '30', '2.5 %, close to the site\'s 2.5 %', '—']);
     expect(wrapper.find('a').attributes('href')).toBe('https://www.amazon.fr/dp/B084DN3XVN');
+    expect(wrapper.find('.product-placeholder').exists()).toBe(false);
   });
 
   test('TopProducts tells how long each product has been cached', () => {
@@ -847,6 +848,7 @@ describe('Tables', () => {
       props: { products: [product('B000000001', 'Arduino Uno'), product('B000000002')], sort: 'impressions' }
     });
     expect(wrapper.findAll('td.product').map(cell => cell.text())).toEqual(['Arduino Uno', 'Unknown title']);
+    expect(wrapper.findAll('td.product .product-placeholder')).toHaveLength(2);
   });
 
   test('TopProducts ranks by the column clicked, as the server sorts', async () => {
