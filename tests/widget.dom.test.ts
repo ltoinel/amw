@@ -924,7 +924,7 @@ describe('widget error handling', () => {
     expect(el.querySelector('.amw-widget-error')!.textContent).toContain('Erreur de connexion');
   });
 
-  it('hides the widget on HTTP 404, without a message, a retry or caching', async () => {
+  it('hides the widget on HTTP 404 without a replacement either, without a message, a retry or caching', async () => {
     respondWith({ error: 'Product Not Found' }, 404);
     const api = loadWidget('');
     api.setApiConfig({ retryAttempts: 3, retryDelay: 0 });
@@ -934,7 +934,8 @@ describe('widget error handling', () => {
     await flush();
     await flush();
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    // The product, then its replacement
+    expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(el.hidden).toBe(true);
     expect(el.style.display).toBe('none');
     expect(el.innerHTML).toBe('');

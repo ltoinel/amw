@@ -487,7 +487,7 @@
 
     /**
      * Generates the placeholder of a product that could not be loaded (network error,
-     * timeout); a product Amazon does not know hides the widget instead (see hideWidget).
+     * timeout); a product Amazon does not know is replaced instead (see loadReplacement).
      */
     function generateErrorPlaceholderHTML(language, errorType) {
         const lang = getStrings(language);
@@ -589,6 +589,10 @@
 
     /** The ASIN for the statistics: only the API knows it behind a widget without an id. */
     function displayedProductId(product, widgetElement) {
+        // The id of the element is then the product Amazon no longer knows, not the one shown
+        if (widgetElement.hasAttribute('data-amw-replacement')) {
+            return product.asin;
+        }
         return widgetElement.getAttribute('data-product-id') || widgetElement.id || product.asin;
     }
 
@@ -964,9 +968,9 @@
      * Fetches a product, retrying on network errors and timeouts.
      * Resolves with the product (null when the API returns null), rejects once the retries are exhausted.
      */
-    function requestProduct(productId, attempt, slot) {
+    function requestProduct(productId, attempt, slot, replacement) {
         // Slot 0 keeps the plain URL: it shares its cache with the widgets of a page without an id
-        const query = productId ? `id=${encodeURIComponent(productId)}` : `page=${getPageHash()}${slot ? `&slot=${slot}` : ''}${pageDraw === null ? '' : `&draw=${pageDraw}`}`;
+        const query = productId ? `id=${encodeURIComponent(productId)}` : `page=${getPageHash()}${slot ? `&slot=${slot}` : ''}${pageDraw === null ? '' : `&draw=${pageDraw}`}${replacement ? '&replacement=1' : ''}`;
         const url = `${WIDGET_CONFIG.apiBaseUrl}/product?${query}`;
         // The server reads the page URL from the Referer: browsers reduce it to the origin for a
         // cross-origin API by default, and the page's own policy may remove it
@@ -986,7 +990,7 @@
             if (attempt >= WIDGET_CONFIG.api.retryAttempts) {
                 throw error;
             }
-            return waitRetryDelay().then(() => requestProduct(productId, attempt + 1, slot));
+            return waitRetryDelay().then(() => requestProduct(productId, attempt + 1, slot, replacement));
         });
     }
 
@@ -1037,7 +1041,7 @@
      * Returns the pending request for a product, or starts one. Sharing the pending promise
      * lets every widget showing the same product be filled by a single API call.
      */
-    function fetchProduct(productId, cacheKey, slot) {
+    function fetchProduct(productId, cacheKey, slot, replacement) {
         if (PREVIEW) {
             // Relative links of the sample resolve against the preview page
             const sample = PREVIEW.product;
@@ -1049,7 +1053,7 @@
             return pending;
         }
 
-        const request = requestProduct(productId, 1, slot).then(product => {
+        const request = requestProduct(productId, 1, slot, replacement).then(product => {
             activeRequests.delete(cacheKey);
             if (product !== null) {
                 productCache.set(cacheKey, {
@@ -1068,15 +1072,76 @@
         return request;
     }
 
+    function pageCacheKey(slot) {
+        return `page:${getPageHash()}:${slot}${pageDraw === null ? '' : `:${pageDraw}`}`;
+    }
+
+    // Must match the slots accepted by Schemas.ts
+    const MAX_SLOT = 9;
+    // By page, as a single-page application goes from one to the next without reloading the script
+    const replacementSlots = new Set();
+
+    /** The first rank no card of the page uses, or null when all are taken. */
+    function takeReplacementSlot() {
+        const cards = Array.from(document.querySelectorAll('.amw, .amw-widget'));
+        const automatic = cards.filter(card => !card.id).map(card => Number(card.getAttribute('data-amw-slot')) || 0);
+        const pageHash = getPageHash();
+        for (let slot = 0; slot <= MAX_SLOT; slot++) {
+            const key = `${pageHash}:${slot}`;
+            if (automatic.indexOf(slot) === -1 && !replacementSlots.has(key)) {
+                replacementSlots.add(key);
+                return slot;
+            }
+        }
+        return null;
+    }
+
+    /** Whether a card shows this product, or will once it scrolls into view. */
+    function isOnPage(asin) {
+        return Array.from(document.querySelectorAll('.amw, .amw-widget'))
+            .some(card => card.id === asin || card.getAttribute('data-amw-asin') === asin);
+    }
+
     /**
-     * Fills a widget with its product, or with an error placeholder.
+     * Fills a widget whose product Amazon does not know with one the server chooses for the page,
+     * which no other card shows; hides it when there is none left.
+     */
+    function loadReplacement(widgetElement, missingId, language) {
+        const slot = takeReplacementSlot();
+        if (slot === null) {
+            hideWidget(widgetElement);
+            return;
+        }
+        const cacheKey = `${pageCacheKey(slot)}:replacement_${language}`;
+        const cached = getCachedProduct(cacheKey);
+        (cached ? Promise.resolve(cached) : fetchProduct('', cacheKey, slot, true)).then(product => {
+            if (product === null) {
+                hideWidget(widgetElement);
+                debugLog(`No replacement for product ${missingId}, widget hidden`);
+                return;
+            }
+            if (product.asin && isOnPage(product.asin)) {
+                loadReplacement(widgetElement, missingId, language);
+                return;
+            }
+            widgetElement.setAttribute('data-amw-replacement', missingId);
+            widgetElement.removeAttribute('aria-live');
+            updateWidgetWithData(product, widgetElement, language);
+        }, () => hideWidget(widgetElement));
+    }
+
+    /**
+     * Fills a widget with its product, a replacement when Amazon does not know it, or an error
+     * placeholder.
      */
     function loadProductData(productId, widgetElement, language) {
         // The page is part of the key: this cache lasts across the pages of a session, and a widget
         // without an id would otherwise show the first article's product on all of them
         const slot = Number(widgetElement.getAttribute('data-amw-slot')) || 0;
-        const pageKey = `page:${getPageHash()}:${slot}${pageDraw === null ? '' : `:${pageDraw}`}`;
-        const cacheKey = `${productId || pageKey}_${language}`;
+        const cacheKey = `${productId || pageCacheKey(slot)}_${language}`;
+        // Left by an earlier load of the same element
+        widgetElement.removeAttribute('data-amw-replacement');
+        widgetElement.removeAttribute('data-amw-asin');
         // A cached product is rendered synchronously, without a spinner frame
         const cached = getCachedProduct(cacheKey);
         if (cached) {
@@ -1091,8 +1156,12 @@
 
         fetchProduct(productId, cacheKey, slot).then(product => {
             if (product === null) {
-                hideWidget(widgetElement);
-                debugLog(`Amazon does not know product ${productId}, widget hidden`);
+                if (productId) {
+                    debugLog(`Amazon does not know product ${productId}, looking for a replacement`);
+                    loadReplacement(widgetElement, productId, language);
+                } else {
+                    hideWidget(widgetElement);
+                }
                 return;
             }
             widgetElement.removeAttribute('aria-live');
@@ -1108,9 +1177,9 @@
     }
 
     /**
-     * Removes a widget whose product Amazon does not know (withdrawn, wrong ASIN): readers
-     * see nothing rather than an error, and the site owner finds it among the products to
-     * replace in the admin portal. Inline display wins over the stylesheet's display: flex.
+     * Removes a widget left without a product (withdrawn or wrong ASIN, and no replacement):
+     * readers see nothing rather than an error, and the site owner finds the ASIN among the
+     * products to replace in the admin portal. Inline display wins over the stylesheet's display: flex.
      */
     function hideWidget(widgetElement) {
         widgetElement.innerHTML = '';
@@ -1338,6 +1407,9 @@
         }
         // A copy: the cached product serves the other cards of the page too
         product = Object.assign({}, product, { url: product.url && withSiteTag(product.url) });
+        if (product.asin) {
+            widgetElement.setAttribute('data-amw-asin', product.asin);
+        }
         const lang = getStrings(language);
         
         const img = widgetElement.querySelector('.amw-widget-img');

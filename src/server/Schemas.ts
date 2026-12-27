@@ -68,8 +68,13 @@ const productQuerySchema = z.object({
     .regex(PAGE_HASH_PATTERN, { error: 'Parameter page must be the MD5 of the page URL (32 lowercase hexadecimal characters)' })
     .optional()),
   slot: z.preprocess(blankToUndefined, queryString('slot')
-    .regex(/^[0-4]$/, { error: 'Parameter slot must be between 0 and 4' })
+    .regex(/^\d$/, { error: 'Parameter slot must be between 0 and 9' })
     .transform(Number)
+    .optional()),
+  // Asked by a card whose own product has left Amazon
+  replacement: z.preprocess(blankToUndefined, queryString('replacement')
+    .regex(/^1$/, { error: 'Parameter replacement must be 1' })
+    .transform(() => true as const)
     .optional()),
   // Bounded, as each value is one more copy of the page's cards in the HTTP caches
   draw: z.preprocess(blankToUndefined, queryString('draw')
@@ -79,9 +84,11 @@ const productQuerySchema = z.object({
 })
   // Sanitization may leave nothing usable (e.g. "?keyword=%3C%3E")
   .refine(query => Boolean(query.id || query.keyword || query.page), { error: 'Missing required parameter: id, keyword or page' })
+  // A page has 5 cards of its own at most; the next ranks only serve replacements
+  .refine(query => Boolean(query.replacement) || (query.slot ?? 0) <= 4, { error: 'Parameter slot must be between 0 and 4' })
   .transform(query => {
     if (query.id) return { id: query.id };
-    return query.keyword ? { keyword: query.keyword } : { page: query.page as string, slot: query.slot ?? 0, ...(query.draw === undefined ? {} : { draw: query.draw }) };
+    return query.keyword ? { keyword: query.keyword } : { page: query.page as string, slot: query.slot ?? 0, ...(query.draw === undefined ? {} : { draw: query.draw }), ...(query.replacement ? { replacement: query.replacement } : {}) };
   });
 
 /** `GET <path>/products?ids=<ASIN>,<ASIN>,...`: distinct ASINs, in request order. */

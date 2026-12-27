@@ -197,3 +197,33 @@ describe('cards without a product', () => {
     expect((await request(createApp(store)).get(url()).set('Referer', 'not a url')).status).toBe(404);
   });
 });
+
+describe('replacement of a product that has left Amazon', () => {
+  const replacementUrl = (slot = 0) => `${url(slot)}&replacement=1`;
+
+  it('uses the custom products when the source of the page has nothing', async () => {
+    const store = createStore({ mode: 'recommendation', count: 1, products: ['B0CUSTOM01'] });
+    store.values.set('amw:product:id:B0CUSTOM01', product('B0CUSTOM01'));
+    const app = createApp(store);
+
+    expect((await request(app).get(url()).set('Referer', PAGE)).status).toBe(404);
+    expect((await request(app).get(replacementUrl()).set('Referer', PAGE)).body.asin).toBe('B0CUSTOM01');
+  });
+
+  it('goes past the number of cards of the page, until the products run out', async () => {
+    const products = ['B0CUSTOM01', 'B0CUSTOM02'];
+    const store = createStore({ mode: 'recommendation', count: 1, products });
+    for (const asin of products) store.values.set(`amw:product:id:${asin}`, product(asin));
+    const app = createApp(store);
+
+    const found = [];
+    for (const slot of [1, 2]) found.push((await request(app).get(replacementUrl(slot)).set('Referer', PAGE)).body.asin);
+    expect(found.sort()).toEqual(products);
+    expect((await request(app).get(replacementUrl(3)).set('Referer', PAGE)).status).toBe(404);
+    expect((await request(app).get(url(1)).set('Referer', PAGE)).status).toBe(404);
+  });
+
+  it('rejects another value of the parameter', async () => {
+    expect((await request(createApp(createStore({}))).get(`${url()}&replacement=yes`)).status).toBe(400);
+  });
+});
