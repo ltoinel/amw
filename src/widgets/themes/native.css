@@ -18,8 +18,8 @@
     --amw-buy-image: none;
     --amw-buy-text: currentColor;
     --amw-price: currentColor;
-    --amw-badge-bg: rgba(128, 128, 128, 0.18);
-    --amw-badge-text: currentColor;
+    --amw-badge-bg: #d12f2f;
+    --amw-badge-text: #ffffff;
     --amw-lazy-from: rgba(128, 128, 128, 0.1);
     --amw-lazy-to: rgba(128, 128, 128, 0.2);
     --amw-lazy-text: currentColor;

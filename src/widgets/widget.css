@@ -32,8 +32,8 @@
     --amw-price-padding: 0;
     --amw-price-radius: 0;
     --amw-price-transform: none;
-    --amw-badge-bg: #1f4d3a;
-    --amw-badge-text: #a6efc8;
+    --amw-badge-bg: #ffd84d;
+    --amw-badge-text: #211c05;
     --amw-banner-bg: #40356e;
     --amw-banner-text: #e0d8ff;
     --amw-lazy-from: #1d2027;
@@ -255,13 +255,22 @@
 .amw-widget-badge {
     background: var(--amw-badge-bg) !important;
     color: var(--amw-badge-text) !important;
-    font-size: 12px !important;
-    font-weight: 600 !important;
-    line-height: 1.3 !important;
-    padding: 3px 7px !important;
-    border-radius: 4px !important;
+    /* Second only to the price: the discount is the reason to look at the offer */
+    font-size: 17px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    padding: 3px 9px !important;
+    border-radius: 6px !important;
     margin-left: 0 !important;
     letter-spacing: 0;
+    white-space: nowrap;
+}
+
+/* The flash sale label stays small beside the discount, which must fit on the same line */
+.amw-widget-badge-flash {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    padding: 4px 7px !important;
 }
 
 .amw-widget-spinner {
