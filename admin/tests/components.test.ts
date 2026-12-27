@@ -2296,7 +2296,7 @@ describe('AbTestsView', () => {
   }
   const idle = (): Store => ({
     theme: { mode: 'off', themes: [], defaultTheme: 'shelf', editable: true },
-    effect: { mode: 'none', effects: ['none', 'fade', 'slide', 'zoom', 'pulse', 'shine'], editable: true },
+    effect: { mode: 'none', effects: ['none', 'fade', 'slide', 'zoom', 'pulse', 'shine', 'reveal', 'dwell'], editable: true },
     label: { label: 'offer', mode: 'off', labels: [], editable: true }
   });
   const puts = (fetchMock: ReturnType<typeof serve>) => fetchMock.mock.calls
@@ -2351,7 +2351,7 @@ describe('AbTestsView', () => {
     await pick(site, 'Button pulse').setValue(true);
     await button(effect, 'Apply').trigger('click');
     await flushPromises();
-    expect(puts(fetchMock).at(-1)).toEqual(['effect?site=blog.example', { mode: 'slide+pulse', effects: ['none', 'fade', 'slide', 'zoom', 'pulse', 'shine'] }]);
+    expect(puts(fetchMock).at(-1)).toEqual(['effect?site=blog.example', { mode: 'slide+pulse', effects: ['none', 'fade', 'slide', 'zoom', 'pulse', 'shine', 'reveal', 'dwell'] }]);
   });
 
   test('saves the durations of the effects, only when they change and are within bounds', async () => {
@@ -2373,7 +2373,7 @@ describe('AbTestsView', () => {
     expect(new URL(wrapper.find('.design-preview iframe').attributes('src')!, 'http://x/').searchParams.get('durations')).toBe('fade:1200,slide:900');
     await save().trigger('click');
     await flushPromises();
-    expect(puts(fetchMock).at(-1)).toEqual(['effect?site=blog.example', { mode: 'fade', effects: ['none', 'fade', 'slide', 'zoom', 'pulse', 'shine'], durations: { fade: 1200, slide: 900 } }]);
+    expect(puts(fetchMock).at(-1)).toEqual(['effect?site=blog.example', { mode: 'fade', effects: ['none', 'fade', 'slide', 'zoom', 'pulse', 'shine', 'reveal', 'dwell'], durations: { fade: 1200, slide: 900 } }]);
     expect(save().attributes('disabled')).toBeDefined();
   });
 

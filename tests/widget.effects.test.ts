@@ -10,14 +10,14 @@ const product = { title: 'A product', url: 'https://www.amazon.fr/dp/B000000001'
 const win = window as unknown as { AMW_SITE_SETTINGS?: unknown; AMW_EFFECT?: string; AMW_EFFECTS?: unknown; AMW_EFFECT_DURATIONS?: unknown; AMW_THEMES?: unknown; AMW_LABEL?: string; AMW_LABELS?: unknown; AmwWidget?: { destroy(): void; setApiConfig(config: object): void } };
 const sendBeacon = jest.fn();
 
-async function load(mode?: string, reducedMotion = false): Promise<void> {
+async function load(mode?: string, reducedMotion = false, item: object = product): Promise<void> {
   win.AmwWidget?.destroy();
   delete win.AmwWidget;
   win.AMW_EFFECT = mode;
   document.body.innerHTML = '<div class="amw" id="B000000001"></div>';
   sendBeacon.mockClear();
   (window as unknown as { matchMedia: unknown }).matchMedia = () => ({ matches: reducedMotion });
-  global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: () => Promise.resolve(product) }) as unknown as typeof fetch;
+  global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: () => Promise.resolve(item) }) as unknown as typeof fetch;
   jest.isolateModules(() => {
     require('../src/widgets/widget.js');
   });
@@ -56,7 +56,7 @@ describe('appearance effects', () => {
     expect(viewUrl()).not.toContain('effect=');
   });
 
-  it.each(['fade', 'slide', 'zoom', 'pulse', 'shine'])('applies %s and reports it', async effect => {
+  it.each(['fade', 'slide', 'zoom', 'pulse', 'shine', 'reveal', 'dwell'])('applies %s and reports it', async effect => {
     await load(effect);
     expect(card().classList.contains(`amw-effect-${effect}`)).toBe(true);
     expect(viewUrl()).toContain(`effect=${effect}`);
@@ -85,7 +85,7 @@ describe('appearance effects', () => {
 
 describe('compare mode', () => {
   it('keeps one group for the tab session, and reports it', async () => {
-    jest.spyOn(Math, 'random').mockReturnValue(0.4);
+    jest.spyOn(Math, 'random').mockReturnValue(0.3);
     await load('compare');
     expect(window.sessionStorage.getItem('amw:effect:v1')).toBe('slide');
     expect(viewUrl()).toContain('effect=slide');
@@ -105,17 +105,17 @@ describe('compare mode', () => {
   it('reaches every group', async () => {
     const random = jest.spyOn(Math, 'random');
     const seen = new Set<string>();
-    for (const value of [0, 0.2, 0.4, 0.6, 0.8, 0.99]) {
+    for (const value of [0, 0.13, 0.26, 0.38, 0.51, 0.63, 0.76, 0.99]) {
       window.sessionStorage.clear();
       random.mockReturnValue(value);
       await load('compare');
       seen.add(window.sessionStorage.getItem('amw:effect:v1') as string);
     }
-    expect([...seen].sort()).toEqual(['fade', 'none', 'pulse', 'shine', 'slide', 'zoom']);
+    expect([...seen].sort()).toEqual(['dwell', 'fade', 'none', 'pulse', 'reveal', 'shine', 'slide', 'zoom']);
   });
 
   it('replaces a stored value that is not a group, and survives a blocked storage', async () => {
-    jest.spyOn(Math, 'random').mockReturnValue(0.4);
+    jest.spyOn(Math, 'random').mockReturnValue(0.3);
     window.sessionStorage.setItem('amw:effect:v1', '<b>');
     await load('compare');
     expect(window.sessionStorage.getItem('amw:effect:v1')).toBe('slide');
@@ -193,7 +193,7 @@ describe('effects chosen in the portal', () => {
     window.sessionStorage.clear();
     win.AMW_EFFECTS = ['zoom', 'unknown'];
     await load('compare');
-    expect(window.sessionStorage.getItem('amw:effect:v1')).toBe('shine');
+    expect(window.sessionStorage.getItem('amw:effect:v1')).toBe('dwell');
   });
 });
 
@@ -365,6 +365,127 @@ describe('banners of the site', () => {
   });
 });
 
+describe('effects that wait for the reader', () => {
+  type Entry = { target: Element; intersectionRatio: number };
+  // Every observer of the page, the one of the lazy loading included: told by their threshold
+  let observers: { callback: (entries: Entry[]) => void; threshold: number; targets: Set<Element> }[];
+  const discounted = { ...product, savings: 20, oldPrice: '1,25 €' };
+
+  /** Tells the observer of the effects how much of the element is in view, if it still watches it. */
+  function show(element: Element, intersectionRatio: number): void {
+    observers.filter(({ threshold, targets }) => threshold === 0.75 && targets.has(element))
+      .forEach(({ callback }) => callback([{ target: element, intersectionRatio }]));
+  }
+  const price = () => document.querySelector('.amw-widget-price') as HTMLElement;
+  const played = (effect: string) => card().classList.contains(`amw-play-${effect}`);
+
+  function setVisibility(state: string): void {
+    Object.defineProperty(document, 'visibilityState', { value: state, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }
+
+  async function loadInView(mode: string, item: object = discounted): Promise<void> {
+    observers = [];
+    (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver = class {
+      private readonly entry;
+      constructor(callback: (entries: Entry[]) => void, { threshold }: { threshold: number }) {
+        this.entry = { callback, threshold, targets: new Set<Element>() };
+        observers.push(this.entry);
+      }
+      observe(element: Element) {
+        this.entry.targets.add(element);
+        if (this.entry.threshold !== 0.75) this.entry.callback([{ target: element, intersectionRatio: 1, isIntersecting: true } as Entry]);
+      }
+      unobserve(element: Element) { this.entry.targets.delete(element); }
+      disconnect() { this.entry.targets.clear(); }
+    };
+    await load(mode, false, item);
+  }
+
+  afterEach(() => { delete (document as unknown as { visibilityState?: string }).visibilityState; });
+
+  it('sweeps the button once the card has stayed in view', async () => {
+    await loadInView('dwell');
+    jest.advanceTimersByTime(10000);
+    expect(played('dwell')).toBe(false);
+
+    // Scrolled past: the wait starts over
+    show(card(), 0.8);
+    jest.advanceTimersByTime(1400);
+    show(card(), 0.5);
+    jest.advanceTimersByTime(5000);
+    expect(played('dwell')).toBe(false);
+
+    show(card(), 1);
+    jest.advanceTimersByTime(1499);
+    expect(played('dwell')).toBe(false);
+    jest.advanceTimersByTime(1);
+    expect(played('dwell')).toBe(true);
+    // Once: nothing watches the card any more
+    expect(observers.every(({ targets }) => !targets.has(card()))).toBe(true);
+  });
+
+  it('does not count the time spent in another tab', async () => {
+    await loadInView('dwell');
+    show(card(), 1);
+    jest.advanceTimersByTime(1000);
+    setVisibility('hidden');
+    jest.advanceTimersByTime(60000);
+    expect(played('dwell')).toBe(false);
+
+    setVisibility('visible');
+    jest.advanceTimersByTime(1500);
+    expect(played('dwell')).toBe(true);
+  });
+
+  it('reveals the discount when the price is in view', async () => {
+    await loadInView('reveal');
+    const old = price().querySelector('.amw-widget-old-price') as HTMLElement;
+    expect(old.textContent).toBe('1,25 €');
+    expect(old.getAttribute('aria-hidden')).toBe('true');
+    expect(price().querySelector('.amw-widget-new-price')!.textContent).toBe('1 €');
+    expect(price().querySelector('.amw-widget-badge')!.textContent).toContain('-20%');
+
+    jest.advanceTimersByTime(10000);
+    expect(played('reveal')).toBe(false);
+    show(price(), 0.8);
+    jest.advanceTimersByTime(0);
+    expect(played('reveal')).toBe(true);
+  });
+
+  it('never reads the old price as markup', async () => {
+    await loadInView('reveal', { ...discounted, oldPrice: '<img src=x>' });
+    expect(price().querySelector('img')).toBeNull();
+    expect(price().querySelector('.amw-widget-old-price')!.textContent).toBe('<img src=x>');
+  });
+
+  it.each([
+    ['without a discount', 'reveal', { ...product, savings: 0, oldPrice: '1,25 €' }],
+    ['without an old price', 'reveal', { ...product, savings: 20 }],
+    ['under another effect', 'fade', discounted],
+  ])('keeps the usual price %s', async (_case, mode, item) => {
+    await loadInView(mode, item);
+    expect(price().querySelector('.amw-widget-old-price')).toBeNull();
+    expect(price().textContent).toContain('1 €');
+  });
+
+  it('stops waiting when the widget is destroyed', async () => {
+    await loadInView('reveal+dwell');
+    show(card(), 1);
+    win.AmwWidget!.destroy();
+    jest.advanceTimersByTime(5000);
+    expect(played('dwell')).toBe(false);
+    expect(observers.every(({ targets }) => targets.size === 0)).toBe(true);
+  });
+
+  it('plays without waiting to be seen in a browser that cannot tell', async () => {
+    await load('reveal+dwell', false, discounted);
+    jest.advanceTimersByTime(1500);
+    expect(played('reveal')).toBe(true);
+    expect(played('dwell')).toBe(true);
+  });
+});
+
 describe('list of effects', () => {
   it('is the same in the server, the script and the stylesheet', () => {
     const fs = jest.requireActual('fs') as typeof import('fs');
@@ -397,7 +518,7 @@ describe('list of effects', () => {
     expect(new Set(EFFECT_VARIANTS).size).toBe(EFFECT_VARIANTS.length);
     expect(EFFECT_VARIANTS).toContain('slide+pulse');
     expect(EFFECT_VARIANTS).not.toContain('pulse+slide');
-    expect(EFFECT_VARIANTS[EFFECT_VARIANTS.length - 1]).toBe('fade+slide+zoom+pulse+shine');
+    expect(EFFECT_VARIANTS[EFFECT_VARIANTS.length - 1]).toBe('fade+slide+zoom+pulse+shine+reveal+dwell');
   });
 
   it('is the same in the forms of the portal, as the themes', () => {

@@ -554,6 +554,10 @@ function buildOpenApiSpec(options: OpenApiOptions): OpenApiDocument {
               minimum: 0,
               description: 'Discount percentage of the first offer, 0 when none.'
             },
+            oldPrice: {
+              type: 'string',
+              description: 'Formatted price Amazon counts the discount from, e.g. "29,99 €"; absent without a discount or when Amazon does not give it.'
+            },
             currency: {
               type: 'string',
               pattern: '^[A-Z]{3}$',
@@ -589,6 +593,7 @@ function buildOpenApiSpec(options: OpenApiOptions): OpenApiDocument {
             price: '24,99 €',
             currency: 'EUR',
             savings: 15,
+            oldPrice: '29,40 €',
             timestamp: 1767268800000
           }
         },

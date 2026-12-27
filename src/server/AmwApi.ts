@@ -59,6 +59,7 @@ interface Product {
   brand: string;
   price: string | number;
   savings?: number;
+  oldPrice?: string;
   timestamp: number;
   [key: string]: unknown;
 }

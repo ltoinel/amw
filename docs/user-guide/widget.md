@@ -123,12 +123,21 @@ in the [configuration](../installation/configuration.md).
 | `zoom` | The card grows slightly as it fades in |
 | `pulse` | The button pulses twice |
 | `shine` | A light streak sweeps once across the button |
+| `reveal` | Once the price is in view, the old price is crossed out, then the price and the discount appear |
+| `dwell` | When the card has stayed in view for 1.5 s, a light streak sweeps once across the button |
 | `slide+pulse`… | Several effects play together: the names above joined by `+`, in the order of this table |
 | `compare` | Each tab session gets one of the effects or combinations selected in the portal (all the single effects by default) at random, to [measure them](admin-portal.md#effects) |
 
 A combination such as `slide+pulse` is counted as a variant of its own in the A/B tests. The
 **Design** view also sets the **duration** of each effect (0.1 to 3 s; by default 0.5 s for fade
-and slide, 0.4 s for zoom, 0.8 s for pulse and shine), for every variant of a test alike.
+and slide, 0.4 s for zoom, 0.8 s for pulse, shine and dwell, 1.4 s for reveal), for every variant of a test alike.
+
+`reveal` and `dwell` answer the reader's attention: they play once, when the card is really in view
+in the active tab, while the others play as soon as the card has loaded, which can be just before
+the reader reaches it. `reveal` only shows on a product with a discount, and ends on the same card
+as `none`. The old price is the one Amazon counts the discount from; when Amazon does not give it,
+only the discount is animated. `dwell` has nothing to animate on the `compact` card, which has no
+button. In a test, the cards without anything to animate count too, which narrows the gap measured.
 
 Visitors who ask their system to reduce motion see no effect. An effect is not known to earn more
 clicks, and a movement can also feel like an advertisement: measure before keeping one.

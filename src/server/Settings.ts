@@ -213,7 +213,7 @@ interface SettingsSection {
 }
 
 // Must match EFFECTS in src/widgets/widget.js and the amw-effect-* rules of widget.css
-const WIDGET_EFFECTS = ['none', 'fade', 'slide', 'zoom', 'pulse', 'shine'] as const;
+const WIDGET_EFFECTS = ['none', 'fade', 'slide', 'zoom', 'pulse', 'shine', 'reveal', 'dwell'] as const;
 type WidgetEffect = typeof WIDGET_EFFECTS[number];
 type AnimatedEffect = Exclude<WidgetEffect, 'none'>;
 const ANIMATED_EFFECTS = WIDGET_EFFECTS.filter((effect): effect is AnimatedEffect => effect !== 'none');

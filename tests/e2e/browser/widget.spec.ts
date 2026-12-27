@@ -235,6 +235,31 @@ test('plays the appearance effects together, then leaves the card visible', asyn
   await expect(card).toHaveCSS('translate', 'none');
 });
 
+test('reveals the discount and sweeps the button only once the reader is there', async ({ page }) => {
+  await page.addInitScript(() => { Object.assign(window, { AMW_EFFECT: 'reveal+dwell' }); });
+  // Close enough to load, not in view yet
+  await openArticle(page, '<div style="height: calc(100vh - 20px)">Text</div><div class="amw" id="B08N5WRWNW"></div><div style="height: 2000px"></div>');
+  const card = page.locator('#B08N5WRWNW');
+  const price = card.locator('.amw-widget-new-price');
+  await expect(price).toHaveText('49,99 €');
+  await page.waitForTimeout(1800);
+  await expect(card).not.toHaveClass(/amw-play/);
+  await expect(price).toHaveCSS('opacity', '0');
+  const reserved = await card.evaluate(element => element.getBoundingClientRect().height);
+
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await expect(card).toHaveClass(/amw-play-reveal/);
+  await expect(card).not.toHaveClass(/amw-play-dwell/);
+  await expect(card).toHaveClass(/amw-play-dwell/);
+  await expect.poll(() => card.evaluate(element => element.getAnimations({ subtree: true })
+    .filter(animation => animation.playState !== 'finished').length)).toBe(0);
+
+  await expect(price).toHaveCSS('opacity', '1');
+  await expect(card.locator('.amw-widget-badge')).toHaveCSS('opacity', '1');
+  await expect(card.locator('.amw-widget-old-price')).toBeHidden();
+  expect(await card.evaluate(element => element.getBoundingClientRect().height)).toBe(reserved);
+});
+
 test('works when the browser blocks the storage of the site', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));

@@ -613,7 +613,7 @@
     }
 
     // Must match WIDGET_EFFECTS in src/server/Settings.ts and the amw-effect-* rules of widget.css
-    const EFFECTS = ['none', 'fade', 'slide', 'zoom', 'pulse', 'shine'];
+    const EFFECTS = ['none', 'fade', 'slide', 'zoom', 'pulse', 'shine', 'reveal', 'dwell'];
     // Bumped whenever the stored format changes, so old entries are ignored
     const EFFECT_STORAGE_KEY = 'amw:effect:v1';
     const THEME_STORAGE_KEY = 'amw:theme:v1';
@@ -699,6 +699,87 @@
     function applyEffect(widgetElement) {
         activeDurations.forEach(([property, value]) => widgetElement.style.setProperty(property, value));
         activeEffectNames.forEach(name => widgetElement.classList.add(`amw-effect-${name}`));
+        // Cards load before they are in view: these two wait for the reader
+        if (activeEffectNames.indexOf('reveal') !== -1) {
+            const price = widgetElement.querySelector('.amw-widget-price');
+            if (price) whenSeen(price, 0, () => widgetElement.classList.add('amw-play-reveal'));
+        }
+        if (activeEffectNames.indexOf('dwell') !== -1) {
+            whenSeen(widgetElement, DWELL_DELAY, () => widgetElement.classList.add('amw-play-dwell'));
+        }
+    }
+
+    // Not the whole element: rounding or a host page that clips an edge would keep it out of view
+    const SEEN_RATIO = 0.75;
+    // Longer than a card takes to scroll past, shorter than reading it
+    const DWELL_DELAY = 1500;
+    // What to play for each element, held weakly: a page may remove a card nobody ever saw
+    const awaited = new WeakMap();
+    // The timer of each awaited element in view
+    const inView = new Map();
+    let seenObserver = null;
+
+    /** Calls `play` once, when the element has stayed in view for `delay` ms on a visible page. */
+    function whenSeen(element, delay, play) {
+        awaited.set(element, { delay, play });
+        if (!window.IntersectionObserver) {
+            startSeen(element);
+            return;
+        }
+        if (!seenObserver) {
+            seenObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+                if (entry.intersectionRatio >= SEEN_RATIO) {
+                    startSeen(entry.target);
+                } else {
+                    clearTimeout(inView.get(entry.target));
+                    inView.delete(entry.target);
+                }
+            }), { threshold: SEEN_RATIO });
+        }
+        // A card drawn again keeps its element: observing it anew reports where it is now
+        seenObserver.unobserve(element);
+        seenObserver.observe(element);
+    }
+
+    function startSeen(element) {
+        const { delay, play } = awaited.get(element) || {};
+        if (!play) return;
+        clearTimeout(inView.get(element));
+        // A tab in the background has no reader: restartSeen starts the wait when it comes back
+        inView.set(element, document.visibilityState === 'hidden' ? null : setTimeout(() => {
+            inView.delete(element);
+            awaited.delete(element);
+            if (seenObserver) seenObserver.unobserve(element);
+            play();
+        }, delay));
+    }
+
+    function restartSeen() {
+        Array.from(inView.keys()).forEach(startSeen);
+    }
+    document.addEventListener('visibilitychange', restartSeen);
+
+    /**
+     * The price of a discounted card under the reveal effect: the old price lies over the price
+     * until it is crossed out. It is hidden at rest and from screen readers, which only ever get
+     * the price to pay.
+     */
+    function prepareReveal(price, product) {
+        if (activeEffectNames.indexOf('reveal') === -1 || typeof product.oldPrice !== 'string' || !product.oldPrice) {
+            return;
+        }
+        const part = (name, text) => {
+            const span = document.createElement('span');
+            span.className = `amw-widget-${name}`;
+            span.textContent = text;
+            return span;
+        };
+        const amount = part('amount', '');
+        const old = part('old-price', product.oldPrice);
+        old.setAttribute('aria-hidden', 'true');
+        amount.append(old, part('new-price', product.price));
+        // The first node is the text of the price, the badge comes after it
+        price.replaceChild(amount, price.firstChild);
     }
 
     /**
@@ -1499,6 +1580,7 @@
         const savings = Number(product.savings);
         if (savings > 0) {
             price.innerHTML = sanitizeText(product.price) + ` <span class="amw-widget-badge">-${savings}%<span class="amw-widget-visually-hidden"> ${sanitizeText(lang.savings)}</span></span>`;
+            prepareReveal(price, product);
         }
         // A flash sale ends within hours while the card may be cached longer: checked on display
         const dealEnd = typeof product.dealEnd === 'string' ? Date.parse(product.dealEnd) : NaN;
@@ -1882,6 +1964,13 @@
                 lazyLoadObserver.disconnect();
                 lazyLoadObserver = null;
             }
+            if (seenObserver) {
+                seenObserver.disconnect();
+                seenObserver = null;
+            }
+            inView.forEach(timer => clearTimeout(timer));
+            inView.clear();
+            document.removeEventListener('visibilitychange', restartSeen);
             flushViews();
             document.removeEventListener('visibilitychange', flushViewsWhenHidden);
             window.removeEventListener('pagehide', flushViews);

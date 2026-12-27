@@ -581,7 +581,7 @@ class AdminApi {
     const durations = AdminApi.previewDurations(req.query.durations);
     const preview = {
       theme, ...(effect ? { effect } : {}), ...(label ? { label } : {}), ...(durations ? { durations } : {}),
-      product: { title: 'Wireless Noise Cancelling Headphones, 40 h battery', price: '89,99 €', savings: 25, image: 'preview.svg', url: 'https://www.amazon.com/' },
+      product: { title: 'Wireless Noise Cancelling Headphones, 40 h battery', price: '89,99 €', savings: 25, oldPrice: '119,99 €', image: 'preview.svg', url: 'https://www.amazon.com/' },
     };
     const attribute = JSON.stringify(preview).replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/</g, '&lt;');
     res.set({
