@@ -1148,7 +1148,7 @@ class AmwApi {
     const shared = this.widgetGlobals();
     const prefix = Object.entries(shared).filter(([, value]) => value !== null).map(([name, value]) => `window.${name}=${JSON.stringify(value)};\n`).join('') +
       (hosts.length === 0 ? '' : `window.AMW_ALLOWED_SITES=${JSON.stringify(hosts)};\n`) +
-      (Object.keys(partnerTags).length > 0 ? `window.AMW_PARTNER_TAGS=${JSON.stringify(partnerTags)};\n`.replace(/^/, '') : '') +
+      (Object.keys(partnerTags).length > 0 ? `window.AMW_PARTNER_TAGS=${JSON.stringify(partnerTags)};\n` : '') +
       this.siteGlobals(hosts);
     if (prefix === '') {
       this.sendWidgetFile('widget.js', AmwApi.WIDGET_CACHE_CONTROL, req, res);
