@@ -46,6 +46,10 @@ jobs:
       - name: 🔒 Run security audit
         run: npm audit --audit-level high
 
+      # Its own lockfile, which the audit of the root does not cover
+      - name: 🔒 Audit the administration portal
+        run: npm --prefix admin audit --package-lock-only --audit-level high
+
       - name: 🔍 Lint code
         run: npm run lint
 
@@ -92,10 +96,10 @@ jobs:
             README.md
             LICENSE
 
-  # Nothing is published before the image passes the same Trivy scan as ci.yml: OS packages
-  # and the Node.js runtime of the image, which npm audit does not cover
+  # Nothing is published before the image starts and passes the same Trivy scan as ci.yml: OS
+  # packages and the Node.js runtime of the image, which npm audit does not cover
   image-scan:
-    name: 🔍 Scan Docker Image
+    name: 🔍 Test & Scan Docker Image
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: build-and-test
@@ -117,18 +121,22 @@ jobs:
           platforms: linux/amd64
           push: false
           load: true
-          tags: amw:scan
+          tags: amw:test
           build-args: |
             AMW_REVISION=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # A tag can point to any commit, including one ci.yml never ran on
+      - name: 🧪 Test Docker container startup and health
+        run: ./scripts/test-docker.sh --no-build
 
       # Only vulnerabilities with a fix fail the release: the others cannot be acted upon
       - name: 🔍 Scan the image for vulnerabilities (Trivy)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
             aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa \
-            image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress amw:scan
+            image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress amw:test
 
   docker-build-push:
     name: 🐳 Build & Push Docker Image
