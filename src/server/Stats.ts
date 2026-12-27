@@ -15,6 +15,8 @@ import { Request, Response } from "express";
 import type { ChainableCommander, Redis } from "ioredis";
 import { estimateCost } from "./LlmPricing";
 import { getLogger, Logger } from "../utils/logger";
+import { metrics } from "../utils/metrics";
+import { describeClaudeError } from "./ClaudeError";
 import { parseQuery, viewQuerySchema } from "./Schemas";
 import { BUTTON_LABELS, EFFECT_VARIANTS, WIDGET_THEMES, type ButtonLabel, type EffectVariant, type WidgetTheme } from "./Settings";
 import type { ProductFigures } from "./ProductRotation";
@@ -114,6 +116,18 @@ interface LlmUsage {
   estimatedCost: number | null;
 }
 
+/** A Claude API outage in progress: calls of a feature have failed since its last success. */
+interface LlmFailure {
+  feature: LlmFeature;
+  since: string;
+  lastFailure: string;
+  count: number;
+  /** What the API answered, for the admin only. */
+  message: string;
+}
+
+const LLM_FEATURES: readonly LlmFeature[] = ['insights', 'recommendation'];
+
 // Sort orders of the pages and products tables
 const PAGE_SORTS = ['clicks', 'impressions', 'ctr'] as const;
 
@@ -164,6 +178,8 @@ class Stats {
   private static readonly PRODUCT_CACHE_PREFIX: string = 'amw:product:';
   private static readonly DAY_SECONDS: number = 24 * 3600;
   private static readonly TTL: number = (Stats.RETENTION_DAYS + 1) * Stats.DAY_SECONDS;
+  // An outage is forgotten when nothing calls Claude any more, e.g. once the feature is turned off
+  private static readonly LLM_FAILURE_TTL: number = 2 * Stats.DAY_SECONDS;
 
   private readonly log: Logger;
   private readonly redis: Redis | undefined;
@@ -387,6 +403,7 @@ class Stats {
    * @param model The model that answered, which may be a fallback of the requested one.
    */
   public recordLlmUsage(feature: LlmFeature, model: string, usage: { input_tokens: number; output_tokens: number }): void {
+    metrics.recordClaudeCall(feature, 'success');
     this.fireAndForget('recordLlmUsage', redis => {
       const key = this.key('llm', this.day(this.now()));
       const field = (metric: string) => `${feature}|${model}|${metric}`;
@@ -394,7 +411,27 @@ class Stats {
         .hincrby(key, field('calls'), 1)
         .hincrby(key, field('input'), usage.input_tokens)
         .hincrby(key, field('output'), usage.output_tokens)
-        .expire(key, Stats.TTL);
+        .expire(key, Stats.TTL)
+        // Claude answers again: the outage is over
+        .del(this.key('llm-failure', feature));
+    });
+  }
+
+  /**
+   * Records a Claude API call that got no answer (credits, key, outage, timeout), which the usage
+   * above cannot show: nothing is billed. Never throws and never delays the caller.
+   */
+  public recordLlmFailure(feature: LlmFeature, error: unknown): void {
+    metrics.recordClaudeCall(feature, 'error');
+    const at = this.now().toISOString();
+    this.fireAndForget('recordLlmFailure', redis => {
+      const key = this.key('llm-failure', feature);
+      return redis.multi()
+        .hsetnx(key, 'since', at)
+        .hset(key, 'last', at)
+        .hset(key, 'message', describeClaudeError(error))
+        .hincrby(key, 'count', 1)
+        .expire(key, Stats.LLM_FAILURE_TTL);
     });
   }
 
@@ -529,6 +566,17 @@ class Stats {
         estimatedCost: estimateCost(model, input, output)
       }))
       .sort((a, b) => (b.estimatedCost ?? 0) - (a.estimatedCost ?? 0));
+  }
+
+  /** The features whose last Claude call failed; empty when all is well. */
+  public async getLlmFailures(): Promise<LlmFailure[]> {
+    const pipeline = this.requireClient().pipeline();
+    LLM_FEATURES.forEach(feature => pipeline.hgetall(this.key('llm-failure', feature)));
+    const results = await this.execOrThrow(pipeline.exec()) as Record<string, string>[];
+    return LLM_FEATURES.flatMap((feature, i) => {
+      const { since, last, count, message } = results[i] ?? {};
+      return since ? [{ feature, since, lastFailure: last ?? since, count: Number(count) || 1, message: message ?? '' }] : [];
+    });
   }
 
   /**
@@ -1079,4 +1127,4 @@ function createViewHandler(stats: Stats) {
 }
 
 export { Stats, createClickHandler, createViewHandler, noStore, PAGE_SORTS };
-export type { Period, EffectStats, ThemeStats, LabelStats, LlmFeature, LlmUsage, HitSource, DailyStats, ProductStats, PageStats, PageSort, DomainStats, DomainTrend, NotFoundStats };
+export type { Period, EffectStats, ThemeStats, LabelStats, LlmFeature, LlmFailure, LlmUsage, HitSource, DailyStats, ProductStats, PageStats, PageSort, DomainStats, DomainTrend, NotFoundStats };

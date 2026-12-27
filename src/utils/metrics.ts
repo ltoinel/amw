@@ -8,11 +8,19 @@
  */
 
 import { Request, RequestHandler } from "express";
-import { Counter, Histogram, Registry, collectDefaultMetrics } from "prom-client";
+import { Counter, Gauge, Histogram, Registry, collectDefaultMetrics } from "prom-client";
 
 export type AmazonOperation = "getItems" | "searchItems";
 export type AmazonOutcome = "found" | "not_found" | "error";
 export type CacheResult = "hit" | "miss" | "error";
+export type ClaudeOutcome = "success" | "error";
+
+/** Read at each scrape. */
+export interface ServerState {
+  /** Undefined when Redis is disabled: a permanent 0 would look like an outage. */
+  redisUp?: () => boolean;
+  amazonCircuitOpen: () => boolean;
+}
 
 // Unmatched URLs (scanners, typos) share one label value: raw paths would create unbounded series
 const UNMATCHED_ROUTE = "unmatched";
@@ -61,6 +69,43 @@ export class Metrics {
     labelNames: ["route"] as const,
     registers: [this.registry],
   });
+
+  private readonly claudeRequests = new Counter({
+    name: "amw_claude_requests_total",
+    help: "Claude API calls by feature (recommendation, insights) and outcome (success, error)",
+    labelNames: ["feature", "outcome"] as const,
+    registers: [this.registry],
+  });
+
+  constructor() {
+    // Prometheus sees no increase when a series appears at 1: the first failure would go unnoticed
+    for (const feature of ["recommendation", "insights"]) {
+      this.claudeRequests.inc({ feature, outcome: "success" }, 0);
+      this.claudeRequests.inc({ feature, outcome: "error" }, 0);
+    }
+  }
+
+  public recordClaudeCall(feature: string, outcome: ClaudeOutcome): void {
+    this.claudeRequests.inc({ feature, outcome });
+  }
+
+  /** Exposes the state of the services AMW depends on. */
+  public enableStateMetrics({ redisUp, amazonCircuitOpen }: ServerState): void {
+    if (redisUp) {
+      new Gauge({
+        name: "amw_redis_up",
+        help: "1 when the Redis connection is ready, 0 otherwise; absent when Redis is disabled",
+        registers: [this.registry],
+        collect() { this.set(redisUp() ? 1 : 0); },
+      });
+    }
+    new Gauge({
+      name: "amw_amazon_circuit_open",
+      help: "1 when Amazon calls are suspended after repeated failures (Amazon.breakerThreshold), 0 otherwise",
+      registers: [this.registry],
+      collect() { this.set(amazonCircuitOpen() ? 1 : 0); },
+    });
+  }
 
   public enableProcessMetrics(): void {
     collectDefaultMetrics({ register: this.registry, prefix: "amw_" });

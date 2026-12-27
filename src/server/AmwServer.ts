@@ -379,6 +379,10 @@ class AmwServer {
 
   private setupMetricsRoute(basePath: string): void {
     metrics.enableProcessMetrics();
+    metrics.enableStateMetrics({
+      redisUp: this.settings.redis.enabled ? () => this.cache.status === 'ready' : undefined,
+      amazonCircuitOpen: () => this.api.amazonCircuitOpen
+    });
     // Without Server.metricsAllowedIps every address may read them, as before the setting existed
     this.app.get(`${basePath}/metrics`, createIpFilter(this.settings.server.metricsAllowedIps, 'This address may not read the metrics'), async (req: Request, res: Response) => {
       // A scrape must always see current values, whatever Server.httpCache says

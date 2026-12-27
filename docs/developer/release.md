@@ -27,10 +27,10 @@ flowchart LR
 5. The tag triggers
    [`release.yml`](https://github.com/ltoinel/amw/blob/develop/.github/workflows/release.yml),
    which:
-    1. runs `npm audit --audit-level high`, lints, builds and runs the tests (with the
+    1. runs `npm audit --audit-level high` on the server and on the admin portal, lints, builds and runs the tests (with the
        coverage thresholds of the server and of the admin portal);
-    2. builds the `linux/amd64` image and scans it with Trivy, as `ci.yml` does: a fixable
-       high or critical vulnerability stops the release before anything is published;
+    2. builds the `linux/amd64` image, starts it and scans it with Trivy, as `ci.yml` does: a
+       container that does not start or a fixable high or critical vulnerability stops the release before anything is published;
     3. builds the multi-architecture image (`linux/amd64`, `linux/arm64`) and pushes it
        to `ghcr.io/ltoinel/amw` and Docker Hub `ltoinel/amw`, tagged `X.Y.Z`, `X.Y`, `X`
        and, when it is the newest `vX.Y.Z` tag of the repository, `latest`, with SLSA build

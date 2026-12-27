@@ -363,13 +363,15 @@ class AdminApi {
       this.revokeSessions(res);
     });
 
-    router.get('/api/status', (req: Request, res: Response) => {
+    router.get('/api/status', async (req: Request, res: Response) => {
       res.status(200).json({
         stats: this.stats.enabled,
         message: this.stats.enabled ? undefined : AdminApi.STATS_UNAVAILABLE,
         retentionDays: Stats.RETENTION_DAYS,
         // Behind authentication: the exact build is no information for anonymous visitors
-        version: this.version
+        version: this.version,
+        // The portal must open whatever the state of Redis, which its own message already reports
+        aiFailures: this.stats.enabled ? await this.stats.getLlmFailures().catch(() => []) : []
       });
     });
 

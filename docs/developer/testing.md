@@ -6,7 +6,7 @@ AMW has three layers of automated tests, all run by CI on every pull request.
 |---|---|---|---|
 | Unit | `npm test` (`npm run test:ci` in CI, with coverage) | the real `src/` modules, with mocked `config`, Redis and Amazon SDK | `tests/*.test.ts` |
 | API end-to-end | `npm run test:e2e` | the compiled server (`dist/main.js`) and a mock Amazon API | `tests/e2e/*.e2e.test.ts` |
-| Browser end-to-end | `npm run test:e2e:browser` | Chromium, Firefox, WebKit (Safari) and an emulated iPhone (Playwright) rendering the widget from the compiled server | `tests/e2e/browser/*.spec.ts` |
+| Browser end-to-end | `npm run test:e2e:browser` | Chromium, Firefox, WebKit (Safari) and an emulated iPhone (Playwright) rendering the widget, and Chromium the admin portal, from the compiled server | `tests/e2e/browser/*.spec.ts` |
 
 ## Unit tests
 
@@ -76,6 +76,9 @@ npm run test:e2e:browser      # browser suite, add -- --project=webkit for a sin
   the click and view beacons, and a browser that blocks the storage. `widget.spec.ts` runs in
   the four browsers. Playwright's WebKit is the engine of Safari, not Safari itself: it does not
   cover what Apple adds, such as content blockers.
+- `admin.spec.ts` signs in to the portal, opens its views in light and dark, and fails on any
+  script or `Content-Security-Policy` error and on any serious accessibility violation (axe).
+  With `REDIS_HOST` set, it covers the views with their statistics.
 
 !!! note
     The project directory must not contain hidden (dot) directories in its absolute

@@ -19,6 +19,7 @@ import SitesTrend from './SitesTrend.vue';
 import InsightsView from './InsightsView.vue';
 import KeywordsView from './KeywordsView.vue';
 import AiCostView from './AiCostView.vue';
+import AiFailures from './AiFailures.vue';
 import AbTestsView from './AbTestsView.vue';
 import SettingsView from './SettingsView.vue';
 import QuotaView from './QuotaView.vue';
@@ -168,7 +169,8 @@ async function load(): Promise<void> {
   loading.value = true;
   error.value = '';
   try {
-    status.value = status.value ?? await getStatus();
+    // Read each time: it also tells whether Claude has started or stopped failing
+    status.value = await getStatus();
     // Without a site there are no figures to show
     if (!status.value.stats || !site) return;
     let count: { count?: number };
@@ -303,6 +305,8 @@ watch(productSort, () => reload(async () => { products.value = await getProducts
         tabindex="-1"
       >
         <p v-if="error" class="card error" role="alert"><CircleAlert class="icon" aria-hidden="true" /> {{ error }}</p>
+
+        <AiFailures v-if="status?.aiFailures?.length" :failures="status.aiFailures" />
 
         <!-- Before the Redis notice: the settings, the sites and Stuffing do not depend on the statistics -->
         <SettingsView v-if="view === 'settings'" @logout="emit('logout')" />
