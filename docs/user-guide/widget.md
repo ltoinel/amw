@@ -16,7 +16,7 @@ embed them.
 | Title | The product title, on two lines at most, cut after a whole word. |
 | Price | The price of the first offer, as formatted by Amazon for your marketplace. |
 | Savings badge | `-NN%`, shown only when the offer has a discount. |
-| Call to action | A localized button label (see [Languages](#languages)). |
+| Call to action | A localized button label (see [Languages](#languages)), with an arrow. On phones the button takes the width of the text. |
 | Last update | When AMW fetched the product from Amazon, formatted with the visitor's locale. A long [cache](caching.md) means an older date. |
 | `#Amazon` ribbon | Corner ribbon telling visitors the link leads to Amazon. |
 
@@ -38,7 +38,7 @@ enter the viewport, using `IntersectionObserver`), so a long article with many p
 loads as fast as one without.
 
 A card **appears only with its product**: until the answer arrives it stays invisible,
-but keeps the height it will take (180 px, 220 px on screens narrower than 576 px), so
+but keeps the height it will take (184 px, 232 px on screens narrower than 576 px), so
 the text of the article does not move when it shows up.
 
 Browsers without `IntersectionObserver` load every card immediately. Cards added to the
@@ -123,7 +123,7 @@ clicks, and a movement can also feel like an advertisement: measure before keepi
 
     ![The default theme](../assets/screenshots/theme-default.png){ loading=lazy }
 
-    Dark gradient with a violet border.
+    Violet to graphite gradient, with a violet button.
 
 === "native"
 
@@ -139,113 +139,164 @@ clicks, and a movement can also feel like an advertisement: measure before keepi
 
     ![The shelf theme](../assets/screenshots/theme-shelf.png){ loading=lazy }
 
-    White board, red rail, price on a yellow tag.
+    White board, thin red rail, price on a flat yellow tag.
 
 === "receipt"
 
     ![The receipt theme](../assets/screenshots/theme-receipt.png){ loading=lazy }
 
-    Till receipt with a tear-off edge.
+    Thermal paper and monospace print, with a dashed rule before the small print.
 
 === "blueprint"
 
     ![The blueprint theme](../assets/screenshots/theme-blueprint.png){ loading=lazy }
 
-    Blue sheet with a drafting grid.
+    Navy sheet with a faint drafting grid.
 
 === "outdoor"
 
     ![The outdoor theme](../assets/screenshots/theme-outdoor.png){ loading=lazy }
 
-    Pine green patch with a stitched line.
+    Deep pine green, cream text and a soft amber button.
 
 === "terminal"
 
     ![The terminal theme](../assets/screenshots/theme-terminal.png){ loading=lazy }
 
-    Green phosphor on a black screen, with a prompt before the title.
+    Green on near black, with a prompt before the title.
 
 === "magazine"
 
     ![The magazine theme](../assets/screenshots/theme-magazine.png){ loading=lazy }
 
-    Cream paper, serif type and printed rules.
+    Off-white paper, serif titles and two printed rules.
 
 === "pastel"
 
     ![The pastel theme](../assets/screenshots/theme-pastel.png){ loading=lazy }
 
-    Pale gradient, very round corners and a pill-shaped button.
+    Pale lilac tint, round corners and a pill-shaped plum button.
 
 === "neon"
 
     ![The neon theme](../assets/screenshots/theme-neon.png){ loading=lazy }
 
-    Deep purple night, a pink tube around the card and a cyan price. The glow does not move.
+    Deep indigo, a thin magenta edge with a faint glow, and a cyan price.
 
 === "denim"
 
     ![The denim theme](../assets/screenshots/theme-denim.png){ loading=lazy }
 
-    The outdoor patch in indigo denim, with copper stitches and an amber button.
+    Indigo cloth with a faint twill, and a copper button.
 
 === "leather"
 
     ![The leather theme](../assets/screenshots/theme-leather.png){ loading=lazy }
 
-    The outdoor patch in tan leather, with cream stitches and a mustard button.
+    Dark saddle brown, serif titles and a tan button.
 
 === "canvas"
 
     ![The canvas theme](../assets/screenshots/theme-canvas.png){ loading=lazy }
 
-    The light variant of the outdoor patch: sand canvas, pine stitches, an orange button.
+    Light sand card, with pine green text and button.
 
 === "alpine"
 
     ![The alpine theme](../assets/screenshots/theme-alpine.png){ loading=lazy }
 
-    The outdoor patch in mountain slate, with white stitches and a red-orange button.
+    Cool slate, snow white text and a coral button.
+
+=== "aurora"
+
+    ![The aurora theme](../assets/screenshots/theme-aurora.png){ loading=lazy }
+
+    Indigo, violet and teal gradient, with a light pill-shaped button.
+
+=== "sunset"
+
+    ![The sunset theme](../assets/screenshots/theme-sunset.png){ loading=lazy }
+
+    Plum to terracotta gradient, with a warm cream button.
+
+=== "carbon"
+
+    ![The carbon theme](../assets/screenshots/theme-carbon.png){ loading=lazy }
+
+    Carbon gradient inside a cyan to blue edge, with a luminous button.
+
+=== "titanium"
+
+    ![The titanium theme](../assets/screenshots/theme-titanium.png){ loading=lazy }
+
+    Silver gradient, ink text and a graphite button.
+
+=== "onyx"
+
+    ![The onyx theme](../assets/screenshots/theme-onyx.png){ loading=lazy }
+
+    Black lacquer inside a champagne gold edge, serif titles and a gold button.
+
+=== "pearl"
+
+    ![The pearl theme](../assets/screenshots/theme-pearl.png){ loading=lazy }
+
+    Pearl gradient, a fine gold edge, serif titles and a black button.
 
 === "christmas"
 
     ![The christmas theme](../assets/screenshots/theme-christmas.png){ loading=lazy }
 
-    Seasonal: fir green with a light snowfall, gold border, red button.
+    Seasonal: fir green, a thin gold edge, a deep red button, and a light snowfall behind the text.
 
 === "halloween"
 
     ![The halloween theme](../assets/screenshots/theme-halloween.png){ loading=lazy }
 
-    Seasonal: purple night with a pale moon, pumpkin orange button.
+    Seasonal: dark aubergine, a faint warm glow in the corner, a pumpkin button, and embers rising slowly behind the text.
 
 === "blackfriday"
 
     ![The blackfriday theme](../assets/screenshots/theme-blackfriday.png){ loading=lazy }
 
-    Seasonal: a black sale flyer with a yellow stripe, capitals and a yellow button.
+    Seasonal: a black card with a yellow price and button, and a glint that runs now and then along a yellow line.
 
 Only `native` follows the colors of the page; the other themes look the same on any page.
 
 | Theme | Design | Good for |
 |---|---|---|
-| `default` | Dark gradient, violet border | Any site, as an eye-catching card |
+| `default` | Violet to graphite gradient, violet button | Any site, as a neutral dark card |
 | `native` | Your page's font and colors, thin frame | Blending into an article, in light or dark mode |
-| `shelf` | White board, red rail, price on a yellow tag | Deals and shopping guides |
-| `receipt` | Till receipt with a tear-off edge | Personal blogs, wish lists |
-| `blueprint` | Blue sheet with a drafting grid | Tech and DIY sites |
-| `outdoor` | Pine green patch with a stitched line | Travel and outdoor sites |
-| `terminal` | Green phosphor on a black screen | Development and sysadmin blogs |
-| `magazine` | Cream paper, serif type, printed rules | Long reads and editorial sites |
-| `pastel` | Pale gradient, round corners | Lifestyle, family and craft sites |
-| `neon` | Pink glow on a purple night | Gaming and entertainment sites |
-| `denim` | Outdoor patch in indigo denim | DIY, workwear and fashion sites |
-| `leather` | Outdoor patch in tan leather | Craft, travel and accessories sites |
-| `canvas` | Light outdoor patch in sand canvas | Light pages: garden, home and nature sites |
-| `alpine` | Outdoor patch in mountain slate | Sport, ski and mountain sites |
-| `christmas` | Fir green, snowfall, gold and red | The weeks before Christmas |
-| `halloween` | Purple night, moon glow, pumpkin orange | Late October |
-| `blackfriday` | Black flyer, yellow stripe and button | Black Friday and Cyber Monday |
+| `shelf` | White board, thin red rail, price on a flat yellow tag | Deals and shopping guides |
+| `receipt` | Thermal paper, monospace print, dashed rule | Personal blogs, wish lists |
+| `blueprint` | Navy sheet with a faint drafting grid | Tech and DIY sites |
+| `outdoor` | Deep pine, cream text, amber button | Travel and outdoor sites |
+| `terminal` | Green on near black, prompt before the title | Development and sysadmin blogs |
+| `magazine` | Off-white paper, serif titles, printed rules | Long reads and editorial sites |
+| `pastel` | Pale lilac tint, round corners, plum button | Lifestyle, family and craft sites |
+| `neon` | Deep indigo, thin magenta edge, cyan price | Gaming and entertainment sites |
+| `denim` | Indigo twill, copper button | DIY, workwear and fashion sites |
+| `leather` | Dark saddle brown, serif titles, tan button | Craft, travel and accessories sites |
+| `canvas` | Light sand card, pine text and button | Light pages: garden, home and nature sites |
+| `alpine` | Cool slate, coral button | Sport, ski and mountain sites |
+| `aurora` | Indigo, violet and teal gradient, light button | Modern sites: apps, startups, creators |
+| `sunset` | Plum to terracotta gradient, cream button | Lifestyle, travel and music sites |
+| `carbon` | Carbon gradient, cyan to blue edge and button | High-tech, hardware and gaming sites |
+| `titanium` | Silver gradient, graphite button | High-tech and design sites with light pages |
+| `onyx` | Black and champagne gold, serif titles | Luxury, watches, audio and spirits |
+| `pearl` | Pearl gradient, fine gold edge, black button | Luxury, beauty and fashion on light pages |
+| `christmas` | Fir green, thin gold edge, red button | The weeks before Christmas |
+| `halloween` | Dark aubergine, faint warm glow, pumpkin button | Late October |
+| `blackfriday` | Black card, one yellow line, yellow price and button | Black Friday and Cyber Monday |
+
+The three seasonal themes are **animated**: `christmas` (snow), `halloween` (embers) and
+`blackfriday` (glint). The movement runs behind the text, pauses while the pointer or the keyboard
+focus is on the card, and is off for visitors who ask their system to reduce motion. To keep the
+design without the movement on your site:
+
+```css
+.amw-widget::before, .amw-widget::after { animation: none !important; }
+```
 
 Set the default of the server with [`Server.theme`](../installation/configuration.md#server)
 (`SERVER_THEME`). An invalid name stops the server at startup, and browsers and CDNs
@@ -279,7 +330,7 @@ page can override them, for example to use your brand color. A theme's own value
 a higher specificity, so match its selector:
 
 ```css
-.amw-widget[data-amw-theme="shelf"] { --amw-buy-bg: #004b87; }
+.amw-widget[data-amw-theme="shelf"] { --amw-buy-bg: #004b87; --amw-buy-image: none; }
 ```
 
 ## Card templates { #templates }

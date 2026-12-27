@@ -43,6 +43,11 @@ function contrast(a: string, b: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
+const KEYFRAMES = /@keyframes ([\w-]+) \{[\s\S]*?\n\}/g;
+
+/** The rules of a stylesheet, without its comments and its keyframes, whose steps are not selectors. */
+const rules = (content: string) => content.replace(/\/\*[\s\S]*?\*\//g, '').replace(KEYFRAMES, '');
+
 const hex = (value: string) => (/^#[0-9a-f]{3,6}$/i.test(value) ? value : null);
 
 describe('theme definitions', () => {
@@ -63,10 +68,24 @@ describe('theme definitions', () => {
       const named = [...content.matchAll(/data-amw-theme="(\w+)"/g)].map(([, name]) => name);
       expect(new Set(named)).toEqual(new Set([theme]));
       // Every rule belongs to the theme: it cannot change a card of another design
-      content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{[^}]*\}/g, '\n').split('\n')
+      rules(content).replace(/\{[^}]*\}/g, '\n').split('\n')
         .map(line => line.trim()).filter(Boolean)
         .forEach(selector => expect(selector).toContain(`data-amw-theme="${theme}"`));
     });
+  });
+
+  it.each(['christmas', 'halloween', 'blackfriday'])('names the animations of %s after it, and holds them on hover and focus', theme => {
+    const content = fs.readFileSync(path.join(widgetsDir, 'themes', `${theme}.css`), 'utf8');
+    const names = [...content.matchAll(KEYFRAMES)].map(([, name]) => name);
+    expect(names.length).toBeGreaterThan(0);
+    // Keyframes are global to the host page: a common name could replace one of its own
+    names.forEach(name => expect(name.startsWith(`amw-${theme}-`)).toBe(true));
+    expect(content).toMatch(/:hover::after,[\s\S]*:focus-within::after \{\s*animation-play-state: paused;/);
+  });
+
+  it('stops the animations of the themes, drawn on the card itself, under reduced motion', () => {
+    const reduced = baseCss.slice(baseCss.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(reduced.slice(0, reduced.indexOf('animation: none !important'))).toMatch(/\.amw-widget::before,\s*\.amw-widget::after,/);
   });
 
   it('only overrides tokens that the base rule declares', () => {
@@ -77,6 +96,12 @@ describe('theme definitions', () => {
 
   it('does not load web fonts or any other third-party resource', () => {
     expect(css).not.toMatch(/@import|@font-face|url\(/);
+  });
+
+  it('keeps the streak of the shine effect visible in every theme', () => {
+    WIDGET_THEMES.forEach(theme => {
+      expect({ theme, shine: resolvedTokens(theme)['--amw-shine'] }).not.toEqual({ theme, shine: 'transparent' });
+    });
   });
 
   // The native theme takes its colors from the host page, whose contrast is the host's own
@@ -90,7 +115,18 @@ describe('theme definitions', () => {
       ['price', tokens['--amw-price'], priceBackground],
       ['buy', tokens['--amw-buy-text'], tokens['--amw-buy-bg']],
       ['savings', tokens['--amw-badge-text'], tokens['--amw-badge-bg']],
+      ['label', tokens['--amw-banner-text'], tokens['--amw-banner-bg']],
     ];
+    // Text over a gradient must hold on each of its colors; a border-box layer only shows as the edge
+    const stops = (value: string) => value.split(/,\s*(?=linear-gradient|radial-gradient|repeating-linear-gradient)/)
+      .filter(layer => !layer.includes('border-box'))
+      .flatMap(layer => layer.match(/#[0-9a-f]{6}\b/gi) ?? []);
+    stops(tokens['--amw-bg']).forEach(stop => pairs.push(
+      [`title on ${stop}`, tokens['--amw-text'], stop],
+      [`disclaimer on ${stop}`, tokens['--amw-text-muted'], stop],
+      ...(hex(tokens['--amw-price-bg']) ? [] : [[`price on ${stop}`, tokens['--amw-price'], stop] as [string, string, string]]),
+    ));
+    stops(tokens['--amw-buy-image']).forEach(stop => pairs.push([`buy on ${stop}`, tokens['--amw-buy-text'], stop]));
     pairs.forEach(([name, foreground, background]) => {
       expect({ name, ratio: contrast(foreground, background) >= 4.5 }).toEqual({ name, ratio: true });
     });

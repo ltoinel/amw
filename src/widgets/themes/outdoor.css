@@ -1,74 +1,28 @@
-/* An embroidered patch: pine cloth, sand thread, a stitched line inside the edge */
+/* A forest at dusk: deep pine, warm cream text, a soft amber button */
 .amw-widget[data-amw-theme="outdoor"] {
-    --amw-font: Rockwell, "Roboto Slab", Georgia, serif;
-    --amw-surface: #1f3d2f;
-    --amw-bg: #1f3d2f;
-    --amw-border: 2px solid #1f3d2f;
-    --amw-radius: 18px;
-    --amw-shadow: 0 3px 10px rgba(16, 32, 24, 0.35);
-    --amw-shadow-hover: 0 5px 14px rgba(16, 32, 24, 0.45);
-    --amw-shine: transparent;
-    --amw-text: #f5edd6;
-    --amw-text-muted: #d9d2b8;
-    --amw-link-hover: #d9d2b8;
-    --amw-focus: #f5a13c;
-    --amw-img-bg: #f5edd6;
-    --amw-img-radius: 15px 0 0 15px;
-    --amw-btn-radius: 14px;
-    --amw-buy-bg: #f5a13c;
+    --amw-surface: #1e3a2f;
+    --amw-bg: linear-gradient(135deg, #28503f 0%, #162d24 100%);
+    --amw-border: 1px solid #35564a;
+    --amw-radius: 12px;
+    --amw-shadow: 0 1px 2px rgba(16, 32, 24, 0.12), 0 4px 12px rgba(16, 32, 24, 0.08);
+    --amw-shadow-hover: 0 2px 4px rgba(16, 32, 24, 0.12), 0 10px 24px rgba(16, 32, 24, 0.18);
+    --amw-text: #f6f1e3;
+    --amw-text-muted: #b9c7b8;
+    --amw-link-hover: #f6f1e3;
+    --amw-focus: #e8b066;
+    --amw-img-radius: 8px;
+    --amw-btn-radius: 8px;
+    --amw-buy-bg: #e3a857;
+    --amw-buy-image: linear-gradient(180deg, #edb76c, #dc9d48);
     --amw-buy-text: #1d2417;
-    --amw-price: #ffd27a;
-    --amw-badge-bg: #f5edd6;
-    --amw-badge-text: #1f3d2f;
-    --amw-banner-bg: #f5a13c;
-    --amw-banner-text: #1d2417;
-    --amw-lazy-from: #1f3d2f;
-    --amw-lazy-to: #2a4f3d;
-    --amw-lazy-text: #d9d2b8;
+    --amw-price: #f6f1e3;
+    --amw-badge-bg: #33574a;
+    --amw-badge-text: #f3dcae;
+    --amw-banner-bg: #2c4c3f;
+    --amw-banner-text: #d5dfd2;
+    --amw-lazy-from: #1e3a2f;
+    --amw-lazy-to: #274a3c;
+    --amw-lazy-text: #b9c7b8;
     --amw-lazy-track: #5d7a6a;
-    --amw-lazy-head: #f5edd6;
-}
-
-.amw-widget[data-amw-theme="outdoor"]:not(.amw-widget-lazy)::before {
-    content: '';
-    position: absolute;
-    inset: 5px;
-    border: 2px dashed #d9d2b8;
-    border-radius: 13px;
-    pointer-events: none;
-    z-index: 1;
-}
-
-.amw-widget[data-amw-theme="outdoor"] .amw-widget-body {
-    padding: 18px 26px 18px 20px;
-}
-
-/* A twill weave: two faint diagonals, so that the cloth reads as cloth without hurting the text */
-.amw-widget[data-amw-theme="outdoor"]:not(.amw-widget-lazy) {
-    background-image:
-        repeating-linear-gradient(45deg, rgba(245, 237, 214, 0.035) 0 2px, transparent 2px 7px),
-        repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 7px);
-}
-
-/* The product sits in a window inside the stitching, rather than under it */
-.amw-widget[data-amw-theme="outdoor"] .amw-widget-img-container {
-    margin: 13px 0 13px 13px;
-    border-radius: 11px;
-    box-shadow: inset 0 0 0 2px rgba(31, 61, 47, 0.18);
-}
-
-.amw-widget[data-amw-theme="outdoor"] .amw-widget-img {
-    border-radius: 11px;
-}
-
-/* A stitched button, like a sewn-on tab */
-.amw-widget[data-amw-theme="outdoor"] .amw-widget-btn-warning {
-    outline: 1.5px dashed rgba(29, 36, 23, 0.55);
-    outline-offset: -4px;
-    letter-spacing: 0.01em;
-}
-
-.amw-widget[data-amw-theme="outdoor"] .amw-widget-btn-warning:focus-visible {
-    outline: 3px solid var(--amw-focus);
-    outline-offset: 2px;
+    --amw-lazy-head: #e8b066;
 }

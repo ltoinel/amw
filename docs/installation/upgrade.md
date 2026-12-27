@@ -3,6 +3,21 @@
 Read the [release notes](https://github.com/ltoinel/amw/releases) first: breaking
 changes are flagged there (Conventional Commits `!` / `BREAKING CHANGE`).
 
+## Upgrading to the next release
+
+- **Redesigned cards**: the default look and every theme change, with gradients, a larger button
+  and the product on its own white tile. The names of the themes and the `--amw-*` variables are
+  kept, so there is nothing to configure, but the cards of your site change. The discount no
+  longer blinks and no light sweeps across the card on hover.
+- **Button on phones**: it was hidden on screens narrower than 576 px and now shows there. The
+  height reserved for a card goes from 220 to 232 px on phones, and from 180 to 184 px elsewhere.
+- **New themes**: `aurora`, `sunset`, `carbon`, `titanium`, `onyx` and `pearl`. The seasonal themes
+  are now [animated](../user-guide/widget.md#themes).
+- **If you override `--amw-*` variables**, check the result: `--amw-img-radius` now rounds the four
+  corners of the tile, `--amw-shine` only colors the shine effect of the button, and
+  `--amw-buy-image` holds the gradient of the button. Set it to `none` along with your own
+  `--amw-buy-bg`.
+
 ## Upgrading to 5.11
 
 - **Custom products drawn at random**: the cards no longer show the first products of the custom
