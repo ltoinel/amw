@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { Package } from '@lucide/vue';
 import CtrBadge from './CtrBadge.vue';
 import { averageCtr } from '../ctr';
 import { periodSlug, safeUrl, type PageSort, type Period, type ProductStats } from '../api';
@@ -71,6 +72,7 @@ function exportCsv(): void {
         <tr v-for="product in visible" :key="product.product">
           <td class="product">
             <img v-if="safeUrl(product.image)" :src="safeUrl(product.image)" alt="" loading="lazy" referrerpolicy="no-referrer" />
+            <span v-else class="product-placeholder"><Package :size="22" :stroke-width="1.5" aria-hidden="true" /></span>
             <a v-if="safeUrl(product.url)" :href="safeUrl(product.url)" target="_blank" rel="noopener noreferrer">
               {{ product.title || product.value }}
             </a>
