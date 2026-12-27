@@ -6,7 +6,7 @@ AMW has three layers of automated tests, all run by CI on every pull request.
 |---|---|---|---|
 | Unit | `npm test` (`npm run test:ci` in CI, with coverage) | the real `src/` modules, with mocked `config`, Redis and Amazon SDK | `tests/*.test.ts` |
 | API end-to-end | `npm run test:e2e` | the compiled server (`dist/main.js`) and a mock Amazon API | `tests/e2e/*.e2e.test.ts` |
-| Browser end-to-end | `npm run test:e2e:browser` | Chromium (Playwright) rendering the widget from the compiled server | `tests/e2e/browser/*.spec.ts` |
+| Browser end-to-end | `npm run test:e2e:browser` | Chromium (Playwright) rendering the widget and the admin portal from the compiled server | `tests/e2e/browser/*.spec.ts` |
 
 ## Unit tests
 
@@ -72,6 +72,9 @@ npm run test:e2e:browser      # browser suite
 - The browser suite serves a blog article from the AMW origin, checks the rendered card
   (title, price, savings badge, `sponsored` link) and that `javascript:` URLs and HTML
   from the API or the element id are neutralized.
+- `admin.spec.ts` signs in to the portal, opens its views in light and dark, and fails on any
+  script or `Content-Security-Policy` error and on any serious accessibility violation (axe).
+  With `REDIS_HOST` set, it covers the views with their statistics.
 
 !!! note
     The project directory must not contain hidden (dot) directories in its absolute
