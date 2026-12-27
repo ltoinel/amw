@@ -19,7 +19,7 @@ interface ConfigSource {
 
 // Must match THEMES in src/widgets/widget.js and the files of src/widgets/themes/
 // The last three are seasonal: Christmas, Halloween and Black Friday
-const WIDGET_THEMES = ['default', 'native', 'shelf', 'receipt', 'blueprint', 'outdoor', 'terminal', 'magazine', 'pastel', 'neon', 'denim', 'leather', 'canvas', 'alpine', 'christmas', 'halloween', 'blackfriday'] as const;
+const WIDGET_THEMES = ['default', 'native', 'shelf', 'receipt', 'blueprint', 'outdoor', 'terminal', 'magazine', 'pastel', 'neon', 'denim', 'leather', 'canvas', 'alpine', 'aurora', 'sunset', 'carbon', 'titanium', 'onyx', 'pearl', 'christmas', 'halloween', 'blackfriday'] as const;
 type WidgetTheme = typeof WIDGET_THEMES[number];
 
 interface ServerSettings {
@@ -117,7 +117,7 @@ interface DealsConfig {
   minSavingPercent: number;
 }
 
-/** A card of the site's own, outside Amazon: no price, no Amazon label, no affiliate disclosure. */
+/** A card of the site's own, outside Amazon: no price, no Amazon ribbon, no affiliate disclosure. */
 interface Banner {
   id: string;
   title: string;

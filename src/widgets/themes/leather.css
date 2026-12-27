@@ -1,7 +1,7 @@
 /* Saddle leather: dark brown, serif titles, a tan button */
 .amw-widget[data-amw-theme="leather"] {
     --amw-surface: #3f2b1f;
-    --amw-bg: #3f2b1f;
+    --amw-bg: linear-gradient(135deg, #533829 0%, #302016 100%);
     --amw-border: 1px solid #5d4434;
     --amw-radius: 10px;
     --amw-shadow: 0 1px 2px rgba(40, 24, 14, 0.12), 0 4px 12px rgba(40, 24, 14, 0.08);
@@ -13,6 +13,7 @@
     --amw-img-radius: 6px;
     --amw-btn-radius: 6px;
     --amw-buy-bg: #d9a566;
+    --amw-buy-image: linear-gradient(180deg, #e3b478, #cd9857);
     --amw-buy-text: #2b1a0e;
     --amw-price: #f8f0e4;
     --amw-badge-bg: #5c4231;

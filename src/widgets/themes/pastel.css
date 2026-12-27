@@ -1,7 +1,7 @@
 /* A soft card: a pale lilac tint, round corners, a pill-shaped plum button */
 .amw-widget[data-amw-theme="pastel"] {
     --amw-surface: #faf6fb;
-    --amw-bg: linear-gradient(135deg, #fbf5fa 0%, #f4f6fc 100%);
+    --amw-bg: linear-gradient(120deg, #fdeef4 0%, #f3ecfc 50%, #e6f0fd 100%);
     --amw-border: 1px solid #e6dcea;
     --amw-radius: 18px;
     --amw-shadow: 0 1px 2px rgba(84, 48, 96, 0.12), 0 4px 12px rgba(84, 48, 96, 0.08);
@@ -13,6 +13,7 @@
     --amw-img-radius: 12px;
     --amw-btn-radius: 999px;
     --amw-buy-bg: #7a4a8c;
+    --amw-buy-image: linear-gradient(90deg, #7a4a8c, #8f4a86);
     --amw-buy-text: #ffffff;
     --amw-price: #3b2a40;
     --amw-badge-bg: #eedff2;

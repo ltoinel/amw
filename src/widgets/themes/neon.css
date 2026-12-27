@@ -1,7 +1,7 @@
 /* A night screen: deep indigo, a thin magenta edge with a faint glow, a cyan price */
 .amw-widget[data-amw-theme="neon"] {
     --amw-surface: #14111f;
-    --amw-bg: #14111f;
+    --amw-bg: linear-gradient(120deg, #251242 0%, #110e1c 55%, #0d2433 100%);
     --amw-border: 1px solid #7a2f86;
     --amw-radius: 10px;
     --amw-shadow: 0 0 12px rgba(217, 91, 230, 0.16);
@@ -13,6 +13,7 @@
     --amw-img-radius: 6px;
     --amw-btn-radius: 6px;
     --amw-buy-bg: #d95be6;
+    --amw-buy-image: linear-gradient(90deg, #e36bee, #b07bff);
     --amw-buy-text: #17061b;
     --amw-price: #5fe3f2;
     --amw-badge-bg: #123c47;

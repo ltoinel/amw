@@ -16,9 +16,9 @@ embed them.
 | Title | The product title, on two lines at most, cut after a whole word. |
 | Price | The price of the first offer, as formatted by Amazon for your marketplace. |
 | Savings badge | `-NN%`, shown only when the offer has a discount. |
-| Call to action | A localized button label (see [Languages](#languages)). |
+| Call to action | A localized button label (see [Languages](#languages)), with an arrow. On phones the button takes the width of the text. |
 | Last update | When AMW fetched the product from Amazon, formatted with the visitor's locale. A long [cache](caching.md) means an older date. |
-| `#Amazon` label | Small label telling visitors the link leads to Amazon. |
+| `#Amazon` ribbon | Corner ribbon telling visitors the link leads to Amazon. |
 
 The **whole card is a link** to the product page on Amazon, carrying your partner tag,
 opened in a new tab with `rel="sponsored nofollow"` as search engines expect for
@@ -38,7 +38,7 @@ enter the viewport, using `IntersectionObserver`), so a long article with many p
 loads as fast as one without.
 
 A card **appears only with its product**: until the answer arrives it stays invisible,
-but keeps the height it will take (184 px, 220 px on screens narrower than 576 px), so
+but keeps the height it will take (184 px, 232 px on screens narrower than 576 px), so
 the text of the article does not move when it shows up.
 
 Browsers without `IntersectionObserver` load every card immediately. Cards added to the
@@ -123,7 +123,7 @@ clicks, and a movement can also feel like an advertisement: measure before keepi
 
     ![The default theme](../assets/screenshots/theme-default.png){ loading=lazy }
 
-    Graphite card with a violet button.
+    Violet to graphite gradient, with a violet button.
 
 === "native"
 
@@ -207,29 +207,65 @@ clicks, and a movement can also feel like an advertisement: measure before keepi
 
     Cool slate, snow white text and a coral button.
 
+=== "aurora"
+
+    ![The aurora theme](../assets/screenshots/theme-aurora.png){ loading=lazy }
+
+    Indigo, violet and teal gradient, with a light pill-shaped button.
+
+=== "sunset"
+
+    ![The sunset theme](../assets/screenshots/theme-sunset.png){ loading=lazy }
+
+    Plum to terracotta gradient, with a warm cream button.
+
+=== "carbon"
+
+    ![The carbon theme](../assets/screenshots/theme-carbon.png){ loading=lazy }
+
+    Carbon gradient inside a cyan to blue edge, with a luminous button.
+
+=== "titanium"
+
+    ![The titanium theme](../assets/screenshots/theme-titanium.png){ loading=lazy }
+
+    Silver gradient, ink text and a graphite button.
+
+=== "onyx"
+
+    ![The onyx theme](../assets/screenshots/theme-onyx.png){ loading=lazy }
+
+    Black lacquer inside a champagne gold edge, serif titles and a gold button.
+
+=== "pearl"
+
+    ![The pearl theme](../assets/screenshots/theme-pearl.png){ loading=lazy }
+
+    Pearl gradient, a fine gold edge, serif titles and a black button.
+
 === "christmas"
 
     ![The christmas theme](../assets/screenshots/theme-christmas.png){ loading=lazy }
 
-    Seasonal: fir green, a thin gold edge, a deep red button.
+    Seasonal: fir green, a thin gold edge, a deep red button, and a light snowfall behind the text.
 
 === "halloween"
 
     ![The halloween theme](../assets/screenshots/theme-halloween.png){ loading=lazy }
 
-    Seasonal: dark aubergine, a faint warm glow in the corner, a pumpkin button.
+    Seasonal: dark aubergine, a faint warm glow in the corner, a pumpkin button, and embers rising slowly behind the text.
 
 === "blackfriday"
 
     ![The blackfriday theme](../assets/screenshots/theme-blackfriday.png){ loading=lazy }
 
-    Seasonal: a black card with one yellow line, a yellow price and button.
+    Seasonal: a black card with a yellow price and button, and a glint that runs now and then along a yellow line.
 
 Only `native` follows the colors of the page; the other themes look the same on any page.
 
 | Theme | Design | Good for |
 |---|---|---|
-| `default` | Graphite card, violet button | Any site, as a neutral dark card |
+| `default` | Violet to graphite gradient, violet button | Any site, as a neutral dark card |
 | `native` | Your page's font and colors, thin frame | Blending into an article, in light or dark mode |
 | `shelf` | White board, thin red rail, price on a flat yellow tag | Deals and shopping guides |
 | `receipt` | Thermal paper, monospace print, dashed rule | Personal blogs, wish lists |
@@ -243,9 +279,24 @@ Only `native` follows the colors of the page; the other themes look the same on 
 | `leather` | Dark saddle brown, serif titles, tan button | Craft, travel and accessories sites |
 | `canvas` | Light sand card, pine text and button | Light pages: garden, home and nature sites |
 | `alpine` | Cool slate, coral button | Sport, ski and mountain sites |
+| `aurora` | Indigo, violet and teal gradient, light button | Modern sites: apps, startups, creators |
+| `sunset` | Plum to terracotta gradient, cream button | Lifestyle, travel and music sites |
+| `carbon` | Carbon gradient, cyan to blue edge and button | High-tech, hardware and gaming sites |
+| `titanium` | Silver gradient, graphite button | High-tech and design sites with light pages |
+| `onyx` | Black and champagne gold, serif titles | Luxury, watches, audio and spirits |
+| `pearl` | Pearl gradient, fine gold edge, black button | Luxury, beauty and fashion on light pages |
 | `christmas` | Fir green, thin gold edge, red button | The weeks before Christmas |
 | `halloween` | Dark aubergine, faint warm glow, pumpkin button | Late October |
 | `blackfriday` | Black card, one yellow line, yellow price and button | Black Friday and Cyber Monday |
+
+The three seasonal themes are **animated**: `christmas` (snow), `halloween` (embers) and
+`blackfriday` (glint). The movement runs behind the text, pauses while the pointer or the keyboard
+focus is on the card, and is off for visitors who ask their system to reduce motion. To keep the
+design without the movement on your site:
+
+```css
+.amw-widget::before, .amw-widget::after { animation: none !important; }
+```
 
 Set the default of the server with [`Server.theme`](../installation/configuration.md#server)
 (`SERVER_THEME`). An invalid name stops the server at startup, and browsers and CDNs
@@ -279,7 +330,7 @@ page can override them, for example to use your brand color. A theme's own value
 a higher specificity, so match its selector:
 
 ```css
-.amw-widget[data-amw-theme="shelf"] { --amw-buy-bg: #004b87; }
+.amw-widget[data-amw-theme="shelf"] { --amw-buy-bg: #004b87; --amw-buy-image: none; }
 ```
 
 ## Card templates { #templates }
@@ -289,7 +340,7 @@ The markup of a card is an HTML template, `src/widgets/templates/<name>.html`, i
 
 | Template | Look |
 |---|---|
-| `default` | The card above: image, title, price, button and the *#Amazon* label |
+| `default` | The card above: image, title, price, button and the *#Amazon* ribbon |
 | `compact` | One line for narrow columns and lists: a small image beside the title and the price |
 
 A card chooses its template, over the one of the site:

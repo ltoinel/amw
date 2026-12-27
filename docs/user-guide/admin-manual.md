@@ -91,7 +91,7 @@ The **Custom products** view holds your list for the site: type an ASIN (the ten
 ![Custom products and a banner](../assets/screenshots/admin-custom.png)
 
 **Banners of your own** can join the list: an id, a title, an https image, a link and an
-optional button text. Their cards show no price, no *#Amazon* label and no affiliate
+optional button text. Their cards show no price, no *#Amazon* ribbon and no affiliate
 disclosure, and cost no Amazon call: use them for a newsletter, a guide or your own shop.
 
 ### Best deals

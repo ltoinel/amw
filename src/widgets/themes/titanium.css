@@ -1,0 +1,28 @@
+/* Brushed metal: a silver gradient, ink text, a graphite button */
+.amw-widget[data-amw-theme="titanium"] {
+    --amw-surface: #eef0f3;
+    --amw-bg: linear-gradient(135deg, #ffffff 0%, #eef0f3 45%, #dde1e7 100%);
+    --amw-border: 1px solid #cbd0d8;
+    --amw-radius: 14px;
+    --amw-shadow: 0 1px 2px rgba(40, 48, 60, 0.14), 0 6px 18px rgba(40, 48, 60, 0.14);
+    --amw-shadow-hover: 0 2px 4px rgba(40, 48, 60, 0.16), 0 14px 32px rgba(40, 48, 60, 0.26);
+    --amw-text: #14171c;
+    --amw-text-muted: #505865;
+    --amw-link-hover: #14171c;
+    --amw-focus: #2563eb;
+    --amw-img-radius: 10px;
+    --amw-btn-radius: 999px;
+    --amw-buy-bg: #23272e;
+    --amw-buy-image: linear-gradient(180deg, #3a404a, #1b1e24);
+    --amw-buy-text: #ffffff;
+    --amw-price: #14171c;
+    --amw-badge-bg: #d3d8e0;
+    --amw-badge-text: #2a303a;
+    --amw-banner-bg: #23272e;
+    --amw-banner-text: #eef0f3;
+    --amw-lazy-from: #eef0f3;
+    --amw-lazy-to: #d3d8e0;
+    --amw-lazy-text: #505865;
+    --amw-lazy-track: #505865;
+    --amw-lazy-head: #2563eb;
+}

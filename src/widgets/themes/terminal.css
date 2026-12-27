@@ -2,7 +2,7 @@
 .amw-widget[data-amw-theme="terminal"] {
     --amw-font: ui-monospace, "Cascadia Code", Menlo, Consolas, "DejaVu Sans Mono", monospace;
     --amw-surface: #0e1512;
-    --amw-bg: #0e1512;
+    --amw-bg: linear-gradient(135deg, #15211b 0%, #0a0f0d 100%);
     --amw-border: 1px solid #2a3b33;
     --amw-radius: 6px;
     --amw-shadow: none;
@@ -15,6 +15,7 @@
     --amw-img-radius: 4px;
     --amw-btn-radius: 4px;
     --amw-buy-bg: #46c98b;
+    --amw-buy-image: linear-gradient(180deg, #56d89b, #3cbd82);
     --amw-buy-text: #06130c;
     --amw-price: #7be8b2;
     --amw-badge-bg: #17382a;

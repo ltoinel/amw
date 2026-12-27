@@ -92,6 +92,12 @@
         leather: 'themes/leather.css',
         canvas: 'themes/canvas.css',
         alpine: 'themes/alpine.css',
+        aurora: 'themes/aurora.css',
+        sunset: 'themes/sunset.css',
+        carbon: 'themes/carbon.css',
+        titanium: 'themes/titanium.css',
+        onyx: 'themes/onyx.css',
+        pearl: 'themes/pearl.css',
         christmas: 'themes/christmas.css',
         halloween: 'themes/halloween.css',
         blackfriday: 'themes/blackfriday.css'
@@ -117,7 +123,7 @@
     }
 
     // Must match WIDGET_THEMES in src/server/Settings.ts and the files of THEME_CSS_FILES
-    const THEMES = ['default', 'native', 'shelf', 'receipt', 'blueprint', 'outdoor', 'terminal', 'magazine', 'pastel', 'neon', 'denim', 'leather', 'canvas', 'alpine', 'christmas', 'halloween', 'blackfriday'];
+    const THEMES = ['default', 'native', 'shelf', 'receipt', 'blueprint', 'outdoor', 'terminal', 'magazine', 'pastel', 'neon', 'denim', 'leather', 'canvas', 'alpine', 'aurora', 'sunset', 'carbon', 'titanium', 'onyx', 'pearl', 'christmas', 'halloween', 'blackfriday'];
 
     /** A known theme name, or null: an unknown name must not leave a card half styled. */
     function parseTheme(value) {
@@ -1291,7 +1297,7 @@
      */
     /**
      * A banner of the site, outside Amazon: its title, image and link, with none of the Amazon
-     * marks (price, date, disclosure, #Amazon label), no structured data and no beacon, which
+     * marks (price, date, disclosure, #Amazon ribbon), no structured data and no beacon, which
      * count Amazon products.
      */
     function updateWidgetWithBanner(banner, widgetElement, language) {

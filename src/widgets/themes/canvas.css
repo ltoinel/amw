@@ -1,7 +1,7 @@
 /* Raw canvas: a light sand card, pine text and button */
 .amw-widget[data-amw-theme="canvas"] {
     --amw-surface: #f6f2e8;
-    --amw-bg: #f6f2e8;
+    --amw-bg: linear-gradient(135deg, #fbf8f1 0%, #ece4d3 100%);
     --amw-border: 1px solid #ddd5c2;
     --amw-radius: 12px;
     --amw-shadow: 0 1px 2px rgba(60, 50, 30, 0.12), 0 4px 12px rgba(60, 50, 30, 0.08);
@@ -13,6 +13,7 @@
     --amw-img-radius: 8px;
     --amw-btn-radius: 8px;
     --amw-buy-bg: #2f5d46;
+    --amw-buy-image: linear-gradient(180deg, #38694f, #28513c);
     --amw-buy-text: #ffffff;
     --amw-price: #23372d;
     --amw-badge-bg: #f0dcc6;

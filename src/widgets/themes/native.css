@@ -15,6 +15,7 @@
     --amw-img-bg: transparent;
     --amw-img-radius: 4px;
     --amw-buy-bg: transparent;
+    --amw-buy-image: none;
     --amw-buy-text: currentColor;
     --amw-price: currentColor;
     --amw-badge-bg: rgba(128, 128, 128, 0.18);

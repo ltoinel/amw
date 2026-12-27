@@ -8,12 +8,12 @@
     /* Theme tokens: a theme or a host page changes the look by overriding these */
     --amw-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --amw-surface: #1d2027;
-    --amw-bg: #1d2027;
+    --amw-bg: linear-gradient(135deg, #2a2740 0%, #16181e 100%);
     --amw-border: 1px solid #343944;
     --amw-radius: 12px;
     --amw-shadow: 0 1px 2px rgba(15, 18, 25, 0.12), 0 4px 12px rgba(15, 18, 25, 0.08);
     --amw-shadow-hover: 0 2px 4px rgba(15, 18, 25, 0.14), 0 10px 24px rgba(15, 18, 25, 0.16);
-    --amw-lift: translateY(-1px);
+    --amw-lift: translateY(-3px);
     /* The streak of the shine effect on the button */
     --amw-shine: rgba(255, 255, 255, 0.45);
     --amw-text: #f4f5f7;
@@ -24,6 +24,8 @@
     --amw-img-radius: 8px;
     --amw-btn-radius: 8px;
     --amw-buy-bg: #7450d8;
+    /* A gradient over --amw-buy-bg, or none for a plain button */
+    --amw-buy-image: linear-gradient(90deg, #6a45d1, #8a4fd6);
     --amw-buy-text: #ffffff;
     --amw-price: #ffffff;
     --amw-price-bg: transparent;
@@ -32,8 +34,8 @@
     --amw-price-transform: none;
     --amw-badge-bg: #1f4d3a;
     --amw-badge-text: #a6efc8;
-    --amw-banner-bg: #2c313b;
-    --amw-banner-text: #c9ced8;
+    --amw-banner-bg: #40356e;
+    --amw-banner-text: #e0d8ff;
     --amw-lazy-from: #1d2027;
     --amw-lazy-to: #272b34;
     --amw-lazy-text: #a9afbb;
@@ -157,11 +159,11 @@
 
 .amw-widget-text {
     margin: 10px 0 0;
-    /* Leaves the bottom right corner to the #Amazon label */
-    padding-right: 72px;
+    /* Leaves the bottom right corner to the #Amazon ribbon */
+    padding-right: 40px;
     color: var(--amw-text);
     /* The price disclaimer and the disclosure are required: they must stay readable */
-    font-size: clamp(11px, 0.65em, 12px);
+    font-size: 10px;
     line-height: 1.45;
 }
 
@@ -192,7 +194,41 @@
 
 .amw-widget-btn-warning {
     background-color: var(--amw-buy-bg);
+    background-image: var(--amw-buy-image);
     color: var(--amw-buy-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    font-size: 14px;
+    transition: box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+/* An arrow after the label, drawn so that no font is needed. ::before, moved last by order,
+   because the shine effect uses ::after */
+.amw-widget-btn-warning::before {
+    content: '';
+    order: 1;
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+    transition: translate 0.2s ease;
+}
+
+/* The whole card is the link: the button answers wherever the pointer is */
+.amw-widget:hover .amw-widget-btn-warning,
+.amw-widget:focus-within .amw-widget-btn-warning {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    filter: brightness(1.07);
+}
+
+.amw-widget:hover .amw-widget-btn-warning::before,
+.amw-widget:focus-within .amw-widget-btn-warning::before {
+    translate: 3px 0;
 }
 
 .amw-widget-btn-warning:hover {
@@ -319,15 +355,20 @@
 
 .amw-widget-banner {
     position: absolute;
-    bottom: 12px;
-    right: 12px;
+    /* Centered 26px from both edges, whatever the length of its sides, which the card clips */
+    right: -34px;
+    bottom: 17px;
+    box-sizing: border-box;
+    width: 120px;
+    height: 18px;
     background: var(--amw-banner-bg);
     color: var(--amw-banner-text);
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 600;
-    line-height: 1.3;
-    padding: 3px 8px;
-    border-radius: 4px;
+    line-height: 18px;
+    letter-spacing: 0.02em;
+    text-align: center;
+    transform: rotate(-45deg);
     pointer-events: none;
 }
 
@@ -415,35 +456,33 @@
 @media (max-width: 576px) {
     .amw-widget {
         --amw-img-size: 84px;
-        --amw-card-height: 220px;
+        --amw-card-height: 232px;
     }
 
     .amw-widget-body {
         padding: 12px 14px;
     }
 
+    /* As wide as the column: an easy target for the thumb */
     .amw-widget-btn-warning {
-        display: none !important;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 9px 10px;
     }
 
     /* The price disclaimer and the disclosure must stay visible on small screens too */
     .amw-widget-text {
         margin-top: 6px;
-        padding-right: 0;
-    }
-
-    /* Under the product, on the tile: the text needs the whole width of its column */
-    .amw-widget-banner {
-        right: auto;
-        bottom: 16px;
-        left: calc(10px + var(--amw-img-size) / 2);
-        transform: translateX(-50%);
+        padding-right: 28px;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .amw-widget,
     .amw-widget *,
+    .amw-widget *::before,
+    .amw-widget::before,
+    .amw-widget::after,
     .amw-widget *::after {
         animation: none !important;
         transition: none !important;
@@ -465,6 +504,12 @@
 @media (forced-colors: active) {
     .amw-widget {
         border: 2px solid CanvasText;
+    }
+
+    /* The decor of a theme (snow, embers) would keep its colors behind the system text */
+    .amw-widget::before,
+    .amw-widget::after {
+        display: none;
     }
 
     .amw-widget-btn,
@@ -498,6 +543,6 @@
 
 .amw-widget-compact .amw-widget-text {
     margin-top: 6px;
-    /* No #Amazon label to leave room for */
+    /* No #Amazon ribbon to leave room for */
     padding-right: 0;
 }

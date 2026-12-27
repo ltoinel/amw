@@ -127,7 +127,7 @@ host.
     different ones on the cards of a page; a product that has left Amazon gives its card to the
     next one drawn. Cards beyond the end of the list stay hidden. Claude is never called, so it works
     without `Recommendation.enabled`. The list can hold banners of your own, outside Amazon: their cards
-    show the title, image and button of the banner, with no price, no *#Amazon* label and no
+    show the title, image and button of the banner, with no price, no *#Amazon* ribbon and no
     affiliate disclosure.
   - **Best deals** (`deals`): discounted products of the Amazon searches set in the **Best deals**
     view: up to 5 searches, each with keywords (the Creators API searches nothing without them), a

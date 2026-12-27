@@ -1,7 +1,7 @@
-/* A winter evening: fir green, a thin gold edge, a deep red button */
+/* A winter evening: fir green, a thin gold edge, a deep red button, a light snowfall */
 .amw-widget[data-amw-theme="christmas"] {
     --amw-surface: #14392c;
-    --amw-bg: #14392c;
+    --amw-bg: linear-gradient(135deg, #1d5040 0%, #0d291f 100%);
     --amw-border: 1px solid #9c8442;
     --amw-radius: 12px;
     --amw-shadow: 0 1px 2px rgba(11, 47, 35, 0.12), 0 4px 12px rgba(11, 47, 35, 0.08);
@@ -13,6 +13,7 @@
     --amw-img-radius: 8px;
     --amw-btn-radius: 8px;
     --amw-buy-bg: #b4232f;
+    --amw-buy-image: linear-gradient(180deg, #c02a37, #9f1c28);
     --amw-buy-text: #ffffff;
     --amw-price: #f0d68c;
     --amw-badge-bg: #3b4a2a;
@@ -29,4 +30,57 @@
 .amw-widget[data-amw-theme="christmas"] .amw-widget-title,
 .amw-widget[data-amw-theme="christmas"] .amw-widget-price {
     font-family: Georgia, "Times New Roman", "Liberation Serif", serif;
+}
+
+/* Two layers at two speeds for depth, behind the text and the product, soft-edged
+   so that no flake reads as an accent or a comma. Each moves by exactly one
+   tile, so the loop has no seam; translate only, which the browser animates without repainting */
+.amw-widget[data-amw-theme="christmas"]:not(.amw-widget-lazy) {
+    isolation: isolate;
+}
+
+.amw-widget[data-amw-theme="christmas"]:not(.amw-widget-lazy)::before,
+.amw-widget[data-amw-theme="christmas"]:not(.amw-widget-lazy)::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.amw-widget[data-amw-theme="christmas"]:not(.amw-widget-lazy)::before {
+    inset: -150px -10px 0;
+    background:
+        radial-gradient(circle at 22px 18px, rgba(255, 255, 255, 0.34) 0, rgba(255, 255, 255, 0.34) 1.1px, transparent 3.7px),
+        radial-gradient(circle at 96px 52px, rgba(255, 255, 255, 0.29) 0, rgba(255, 255, 255, 0.29) 0.9px, transparent 3.1px),
+        radial-gradient(circle at 150px 104px, rgba(255, 255, 255, 0.31) 0, rgba(255, 255, 255, 0.31) 1.2px, transparent 4.1px),
+        radial-gradient(circle at 58px 128px, rgba(255, 255, 255, 0.27) 0, rgba(255, 255, 255, 0.27) 0.8px, transparent 2.7px);
+    background-size: 180px 150px;
+    animation: amw-christmas-near 13s linear infinite;
+}
+
+.amw-widget[data-amw-theme="christmas"]:not(.amw-widget-lazy)::after {
+    inset: -100px -10px 0;
+    background:
+        radial-gradient(circle at 12px 30px, rgba(255, 255, 255, 0.23) 0, rgba(255, 255, 255, 0.23) 0.6px, transparent 1.9px),
+        radial-gradient(circle at 47px 8px, rgba(255, 255, 255, 0.2) 0, rgba(255, 255, 255, 0.2) 0.5px, transparent 1.7px),
+        radial-gradient(circle at 84px 58px, rgba(255, 255, 255, 0.23) 0, rgba(255, 255, 255, 0.23) 0.6px, transparent 2.0px),
+        radial-gradient(circle at 30px 82px, rgba(255, 255, 255, 0.19) 0, rgba(255, 255, 255, 0.19) 0.5px, transparent 1.7px);
+    background-size: 110px 100px;
+    animation: amw-christmas-far 17s linear infinite;
+}
+
+/* Holds still while the visitor reads or reaches the card */
+.amw-widget[data-amw-theme="christmas"]:hover::before,
+.amw-widget[data-amw-theme="christmas"]:hover::after,
+.amw-widget[data-amw-theme="christmas"]:focus-within::before,
+.amw-widget[data-amw-theme="christmas"]:focus-within::after {
+    animation-play-state: paused;
+}
+
+@keyframes amw-christmas-near {
+    to { translate: 0 150px; }
+}
+
+@keyframes amw-christmas-far {
+    to { translate: 0 100px; }
 }

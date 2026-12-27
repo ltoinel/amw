@@ -1,7 +1,7 @@
-/* A sale card: black, one yellow line, yellow price and button */
+/* A sale card: black, one yellow line with a passing glint, yellow price and button */
 .amw-widget[data-amw-theme="blackfriday"] {
     --amw-surface: #111213;
-    --amw-bg: #111213;
+    --amw-bg: linear-gradient(135deg, #26272a 0%, #0a0a0b 100%);
     --amw-border: 1px solid #2b2d30;
     --amw-radius: 6px;
     --amw-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.08);
@@ -13,6 +13,7 @@
     --amw-img-radius: 4px;
     --amw-btn-radius: 4px;
     --amw-buy-bg: #ffd21f;
+    --amw-buy-image: linear-gradient(180deg, #ffdc4d, #ffc60a);
     --amw-buy-text: #111213;
     --amw-price: #ffd21f;
     --amw-badge-bg: #c4202b;
@@ -24,5 +25,33 @@
     --amw-lazy-text: #b1b4b9;
     --amw-lazy-track: #4a4d52;
     --amw-lazy-head: #ffd21f;
-    border-top: 3px solid #ffd21f;
+}
+
+/* The yellow line, drawn inside the card rather than as a border: the glint has to run on it */
+.amw-widget[data-amw-theme="blackfriday"]:not(.amw-widget-lazy)::before,
+.amw-widget[data-amw-theme="blackfriday"]:not(.amw-widget-lazy)::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: #ffd21f;
+    pointer-events: none;
+}
+
+.amw-widget[data-amw-theme="blackfriday"]:not(.amw-widget-lazy)::after {
+    background: linear-gradient(90deg, transparent 35%, #ffffff 50%, transparent 65%);
+    translate: -100% 0;
+    animation: amw-blackfriday-glint 6s ease-in-out infinite;
+}
+
+/* Holds still while the visitor reads or reaches the card */
+.amw-widget[data-amw-theme="blackfriday"]:hover::after,
+.amw-widget[data-amw-theme="blackfriday"]:focus-within::after {
+    animation-play-state: paused;
+}
+
+/* One pass, then a long rest */
+@keyframes amw-blackfriday-glint {
+    0% { translate: -100% 0; }
+    35%, 100% { translate: 100% 0; }
 }

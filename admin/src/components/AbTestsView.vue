@@ -13,7 +13,7 @@ const props = defineProps<{ days: Period }>();
 const emit = defineEmits<{ logout: [] }>();
 
 // Must match WIDGET_THEMES, WIDGET_EFFECTS and BUTTON_LABELS in src/server/Settings.ts
-const THEMES = ['default', 'native', 'shelf', 'receipt', 'blueprint', 'outdoor', 'terminal', 'magazine', 'pastel', 'neon', 'denim', 'leather', 'canvas', 'alpine', 'christmas', 'halloween', 'blackfriday']
+const THEMES = ['default', 'native', 'shelf', 'receipt', 'blueprint', 'outdoor', 'terminal', 'magazine', 'pastel', 'neon', 'denim', 'leather', 'canvas', 'alpine', 'aurora', 'sunset', 'carbon', 'titanium', 'onyx', 'pearl', 'christmas', 'halloween', 'blackfriday']
   .map(id => ({ id, label: id }));
 const EFFECTS = [
   { id: 'none', label: 'None' }, { id: 'fade', label: 'Fade in' }, { id: 'slide', label: 'Slide up' },

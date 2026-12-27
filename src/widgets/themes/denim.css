@@ -1,7 +1,7 @@
 /* Raw denim: indigo cloth with a faint twill, a copper button */
 .amw-widget[data-amw-theme="denim"] {
     --amw-surface: #22364f;
-    --amw-bg: #22364f;
+    --amw-bg: repeating-linear-gradient(-60deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px), linear-gradient(135deg, #2d4768 0%, #1a2a40 100%);
     --amw-border: 1px solid #3d536f;
     --amw-radius: 12px;
     --amw-shadow: 0 1px 2px rgba(16, 24, 40, 0.12), 0 4px 12px rgba(16, 24, 40, 0.08);
@@ -13,6 +13,7 @@
     --amw-img-radius: 8px;
     --amw-btn-radius: 8px;
     --amw-buy-bg: #dd9a5f;
+    --amw-buy-image: linear-gradient(180deg, #e8a86e, #d38e52);
     --amw-buy-text: #1b2433;
     --amw-price: #f3f1ec;
     --amw-badge-bg: #3a506c;
@@ -24,8 +25,4 @@
     --amw-lazy-text: #b4c1d1;
     --amw-lazy-track: #4f6f94;
     --amw-lazy-head: #e6a56b;
-}
-
-.amw-widget[data-amw-theme="denim"]:not(.amw-widget-lazy) {
-    background-image: repeating-linear-gradient(-60deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px);
 }

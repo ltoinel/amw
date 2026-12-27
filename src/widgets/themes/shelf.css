@@ -13,10 +13,11 @@
     --amw-img-radius: 4px;
     --amw-btn-radius: 4px;
     --amw-buy-bg: #c1121f;
+    --amw-buy-image: none;
     --amw-buy-text: #ffffff;
     --amw-price: #15181d;
     --amw-price-bg: #ffd814;
-    --amw-price-padding: 3px 10px;
+    --amw-price-padding: 1px 10px;
     --amw-price-radius: 4px;
     --amw-badge-bg: #a30f1a;
     --amw-badge-text: #ffffff;
