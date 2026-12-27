@@ -25,8 +25,9 @@ Returns one product, looked up by ASIN or by keyword.
 |---|---|---|
 | `id` | ASIN: 10 uppercase letters or digits (`^[A-Z0-9]{10}$`) | Amazon product identifier. Looked up with `GetItems`. |
 | `keyword` | string, max 100 characters | Search terms. The first `SearchItems` result is returned. |
-| `slot` | `0` to `4` | With `page`: which of the products recommended for the page. Answers `404` from `Stuffing.count` on (from 1 when it is 0). |
+| `slot` | `0` to `4`, or `9` with `replacement` | With `page`: which of the products recommended for the page. Answers `404` from `Stuffing.count` on (from 1 when it is 0), except with `replacement`. |
 | `draw` | `0` to `99` | With `page`: another random order of the [custom products](integration.md#custom-products). The cards of a page view send the same one, so that they show different products. Without it, a page keeps its own order. |
+| `replacement` | `1` | With `page`: the card [replaces a product](widget.md#replacement) Amazon does not know. When the sources of the page have nothing, or `slot` is past their number of cards, the custom products then the most clicked ones of the site are used. |
 
 At least one of them is required; if both are given, `id` wins. Both are trimmed and an
 empty value counts as absent. Control characters and `< > " '` are removed from `keyword`

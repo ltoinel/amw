@@ -66,7 +66,7 @@ sequenceDiagram
         S->>R: SET ... EX Redis.expire
         S-->>B: 200 product (404 missing item, 502/503/504 Amazon failure)
     end
-    B->>B: render card + JSON-LD (404: the widget hides itself)
+    B->>B: render card + JSON-LD (404: a replacement is asked with page=…&replacement=1)
 ```
 
 Each product has its own `GET /item/product` URL, so that a CDN can reuse it across pages.

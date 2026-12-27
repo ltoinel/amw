@@ -49,6 +49,7 @@ interface ProductParams {
   page?: string;
   slot?: number;
   draw?: number;
+  replacement?: boolean;
 }
 
 interface Product {
@@ -78,6 +79,9 @@ class ValidationError extends Error {
     this.name = 'ValidationError';
   }
 }
+
+/** What a source needs to choose the product of a card. */
+type SourceContext = { settings: StuffingConfig; site: string | undefined; pageHash: string; count: number; req: Request; res: Response };
 
 /**
  * Serves product data from the Redis cache, falling back to the Amazon Creators API.
@@ -211,7 +215,7 @@ class AmwApi {
       } else if (params.keyword) {
         await this.handleProductByKeyword(params.keyword, req, res);
       } else if (params.page) {
-        await this.handleProductByPage(params.page, params.slot ?? 0, params.draw, req, res);
+        await this.handleProductByPage(params.page, params.slot ?? 0, params.draw, params.replacement === true, req, res);
       }
     } catch (error) {
       this.handleError(error, req, res);
@@ -423,23 +427,49 @@ class AmwApi {
    * terms follow the keyword path (same cache, stale fallback and stats), and a page left without
    * a product shows the portal's products, then the most clicked ones of its site.
    * @param draw Changes the order of the portal's products; without it, a page keeps its own.
+   * @param replacement For a card whose own product has left Amazon: whatever the sources, it ends
+   * with the portal's products and the most clicked ones, also past the number of cards of the page.
    */
-  private async handleProductByPage(pageHash: string, slot: number, draw: number | undefined, req: Request, res: Response): Promise<void> {
+  private async handleProductByPage(pageHash: string, slot: number, draw: number | undefined, replacement: boolean, req: Request, res: Response): Promise<void> {
     // The Stuffing of the page's site, or of every site
     const site = await this.siteOf(req.get('referer'));
     await this.stuffingOf.refresh(site ? [site] : []);
     const configured = this.stuffingOf.current(site);
-    const { mode } = configured;
     // The count comes from the settings: a client must not decide how many products are generated
     const count = Math.max(1, this.cardsOf(configured, site));
-    if (slot >= count) {
+    if (slot >= count && !replacement) {
       this.sendNoRecommendation(res);
       return;
     }
     const settings = { ...configured, products: await this.rotate(configured.products, site, `${pageHash}:${draw ?? ''}`) };
     const none = async () => this.sendNoRecommendation(res);
+    if (!replacement) {
+      await this.sendFromSources({ settings, site, pageHash, count, req, res }, slot, none);
+      return;
+    }
+    const showFallback = (index: number) => this.sendFallback(site ?? '', settings.products, index, req, res, none);
+    if (slot >= count) {
+      // Past the count, nothing may be generated: Claude is only asked for `count` products a page
+      await showFallback(slot - count);
+      return;
+    }
+    try {
+      await this.sendFromSources({ settings, site, pageHash, count, req, res }, slot, () => showFallback(slot));
+    } catch (error) {
+      if (!(error instanceof RecommendationError)) {
+        throw error;
+      }
+      this.log.warn(`No recommendation for a replacement, using the fallback products: ${error.message}`);
+      await showFallback(slot);
+    }
+  }
+
+  /** The product of a card from the source of the mode or, in mix mode, from the sources it draws. */
+  private async sendFromSources(context: SourceContext, slot: number, none: () => Promise<void>): Promise<void> {
+    const { settings, pageHash } = context;
+    const { mode } = settings;
     if (mode !== 'mix') {
-      await this.sendFromSource(mode, slot, { settings, site, pageHash, count, req, res }, none);
+      await this.sendFromSource(mode, slot, context, none);
       return;
     }
     // Each card draws its source; a source without a product hands the card to the next one drawn
@@ -451,7 +481,7 @@ class AmwApi {
         await none();
         return;
       }
-      await this.sendFromSource(source, indexOf(source), { settings, site, pageHash, count, req, res }, () => tryFrom(position + 1));
+      await this.sendFromSource(source, indexOf(source), context, () => tryFrom(position + 1));
     };
     await tryFrom(0);
   }
@@ -487,7 +517,7 @@ class AmwApi {
   private async sendFromSource(
     source: StuffingSource,
     index: number,
-    { settings, site, pageHash, count, req, res }: { settings: StuffingConfig; site: string | undefined; pageHash: string; count: number; req: Request; res: Response },
+    { settings, site, pageHash, count, req, res }: SourceContext,
     onEmpty: () => Promise<void>
   ): Promise<void> {
     if (source === 'manual') {

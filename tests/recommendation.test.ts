@@ -1258,6 +1258,17 @@ describe('GET /product?page= through the server', () => {
     expect(mockCreate).toHaveBeenCalledTimes(1);
   });
 
+  it('tries the fallback products for a replacement at the daily limit', async () => {
+    const app = createApp({ ...enabled, 'Recommendation.dailyLimit': 1 });
+    expect((await request(app).get(url).set('Referer', PAGE)).status).toBe(200);
+
+    // No click on this site yet: the card is hidden (404) rather than told to retry
+    const other = 'https://www.geeek.org/autre/';
+    const res = await request(app).get(`/amw/product?page=${md5(other)}&replacement=1`).set('Referer', other);
+    expect(res.status).toBe(404);
+    expect(mockCreate).toHaveBeenCalledTimes(1);
+  });
+
   it('answers an uncached 503 with Retry-After when the page fails while it is read', async () => {
     jest.spyOn(global, 'fetch').mockImplementation(async () => new Response(new ReadableStream({
       pull(controller) {

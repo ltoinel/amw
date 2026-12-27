@@ -142,8 +142,8 @@ function buildOpenApiSpec(options: OpenApiOptions): OpenApiDocument {
               name: 'slot',
               in: 'query',
               required: false,
-              description: 'With `page`: which of the products recommended for the page, from 0. Answers 404 from `Stuffing.count` on (from 1 when it is 0).',
-              schema: { type: 'integer', minimum: 0, maximum: 4, default: 0 },
+              description: 'With `page`: which of the products recommended for the page, from 0. Answers 404 from `Stuffing.count` on (from 1 when it is 0), except with `replacement`.',
+              schema: { type: 'integer', minimum: 0, maximum: 9, default: 0 },
               example: 1
             },
             {
@@ -153,6 +153,13 @@ function buildOpenApiSpec(options: OpenApiOptions): OpenApiDocument {
               description: 'With `page`: another random order of the custom products, the ones with the best click-through rate coming first more often. The cards of a page view send the same value, so that they show different products. Without it, a page keeps its own order.',
               schema: { type: 'integer', minimum: 0, maximum: 99 },
               example: 42
+            },
+            {
+              name: 'replacement',
+              in: 'query',
+              required: false,
+              description: 'With `page`: `1` when the card replaces a product Amazon does not know. When the sources of the page have nothing, or `slot` is past their number of cards, the custom products then the most clicked ones of the site are used.',
+              schema: { type: 'integer', enum: [1] }
             }
           ],
           responses: {

@@ -47,16 +47,32 @@ page later (single-page applications, infinite scroll) are detected automaticall
 ## Errors
 
 When Amazon does not know the product (wrong ASIN, product withdrawn from the
-catalogue: HTTP 404), the widget **renders nothing**: the `<div>` is hidden, so readers
-see neither a card nor an error. It is not retried. You find these products, with the
-pages that embed them, among the
+catalogue: HTTP 404), the widget shows a **replacement product** instead (see below). You find
+the missing products, with the pages that embed them, among the
 [products to replace](admin-portal.md#impressions-clicks-and-pages) of the administration
-portal, and the browser console logs `AMW: Amazon does not know product <ASIN>`.
+portal, and the browser console logs `AMW: Amazon does not know product <ASIN>` with `data-debug`.
 
 When the product cannot be loaded (Amazon or network error, timeout after 10 s), the
 widget retries once after 1 s, then shows a localized error message:
 
 ![Product card error state](../assets/screenshots/product-error.png){ loading=lazy }
+
+### Replacement products { #replacement }
+
+The replacement of a missing product comes, in this order, from:
+
+1. the [sources](integration.md#stuffing) set for the cards of the page (AI recommendations,
+   custom products, most clicked products or best deals), even when Stuffing adds no card;
+2. your [custom products](integration.md#custom-products);
+3. the most clicked products of the site, when `Recommendation.fallback` is on.
+
+Several missing products on a page get different replacements, never a product another card of
+the page already shows. Without any candidate, the card hides itself. Clicks and views count for
+the product displayed, and the missing one stays among the products to replace: change its ASIN
+when the article is about that very product.
+
+With AI recommendations on, a page with a missing product is analysed once by Claude, like a page
+with an [automatic product](#auto), within the same `Recommendation.dailyLimit`.
 
 ## Automatic product { #auto }
 
