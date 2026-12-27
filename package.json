@@ -1,6 +1,6 @@
 {
   "name": "amazon-modern-widgets",
-  "version": "5.12.0",
+  "version": "5.13.0",
   "description": "Fast, responsive Amazon product cards for affiliate websites, based on the Amazon Creators API",
   "license": "MIT",
   "author": "Ludovic Toinel",
