@@ -197,10 +197,10 @@ jobs:
       - name: 🌐 Run API end-to-end tests
         run: npm run test:e2e -- --ci
 
-      # The tests run headless: the full browser is not needed, and the runner image has the
-      # system libraries of Chrome already
-      - name: 🎭 Install Playwright Chromium
-        run: npx playwright install --only-shell chromium
+      # The tests run headless: the full Chromium is not needed. WebKit (Safari) needs system
+      # libraries that the runner image lacks
+      - name: 🎭 Install Playwright browsers
+        run: npx playwright install --with-deps --only-shell chromium firefox webkit
 
       - name: 🎭 Run browser end-to-end tests
         run: npm run test:e2e:browser

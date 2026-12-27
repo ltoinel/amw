@@ -1,10 +1,11 @@
 /**
  * Browser end-to-end tests: a third-party page embeds the widget exactly like
- * a blog would, and Chromium renders it against the real server and mock API.
+ * a blog would, and Chromium, Firefox and WebKit (Safari) render it against the real server and mock API.
  */
 
 import AxeBuilder from '@axe-core/playwright';
 import { expect, Page, test } from '@playwright/test';
+import { WIDGET_THEMES } from '../../../src/server/Settings';
 import { AmwServer, startAmwServer } from '../support/amwServer';
 import { ASIN_MALICIOUS, MALICIOUS_TITLE, MockAmazonApi, startMockAmazonApi } from '../support/mockAmazonApi';
 
@@ -17,7 +18,7 @@ let amw: AmwServer;
 
 test.beforeAll(async () => {
   mock = await startMockAmazonApi();
-  amw = await startAmwServer({ mockApiUrl: mock.url, config: { Server: { path: WIDGET_PATH } } });
+  amw = await startAmwServer({ mockApiUrl: mock.url, config: { Server: { path: WIDGET_PATH, metrics: true } } });
 });
 
 test.afterAll(async () => {
@@ -130,4 +131,117 @@ test('shows a keyboard focus indicator on the card link', async ({ page }) => {
   await expect(link).toBeFocused();
   await expect(link).toHaveCSS('outline-style', 'solid');
   await expect(link).toHaveCSS('outline-width', '3px');
+});
+
+/**
+ * The beacons the server accepted, from its metrics: Playwright does not report the ones Chromium
+ * sends while it leaves a page.
+ */
+async function acceptedBeacons(name: 'click' | 'view'): Promise<number> {
+  const metrics = await (await fetch(`${amw.baseUrl}/metrics`)).text();
+  const line = metrics.split('\n').find(entry => entry.startsWith('amw_http_requests_total{') &&
+    entry.includes(`route="${WIDGET_PATH}/${name}"`) && entry.includes('status="204"'));
+  return line ? Number(line.split(' ').pop()) : 0;
+}
+
+test('keeps every theme inside the card, on desktop and mobile widths', async ({ page }) => {
+  test.slow();
+  // Without its image, the card hides the frame it would check
+  await page.route('https://m.media-amazon.com/**', route => route.fulfill({
+    contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="300"><rect width="200" height="300" fill="red"/></svg>'
+  }));
+  const themes = WIDGET_THEMES.filter(theme => theme !== 'default');
+  await openArticle(page, `${themes.map(theme => `<link rel="stylesheet" href="${WIDGET_PATH}/themes/${theme}.css">`).join('')}
+    <div class="amw" id="B08N5WRWNW"></div>`);
+  const card = page.locator('#B08N5WRWNW');
+  await expect(card.locator('.amw-widget-caption')).toHaveText('E2E product B08N5WRWNW');
+  await card.locator('.amw-widget-caption').evaluate(caption => { caption.textContent = 'A very long product title '.repeat(6); });
+
+  for (const width of [760, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const theme of WIDGET_THEMES) {
+      const problems = await card.evaluate((element, name) => {
+        element.setAttribute('data-amw-theme', name);
+        const outer = element.getBoundingClientRect();
+        const title = element.querySelector('.amw-widget-title') as HTMLElement;
+        const lines = title.clientHeight / parseFloat(getComputedStyle(title).lineHeight);
+        const outside = ['.amw-widget-img', '.amw-widget-title', '.amw-widget-price', '.amw-widget-btn-warning', '.amw-widget-disclosure'].filter(selector => {
+          const box = (element.querySelector(selector) as HTMLElement).getBoundingClientRect();
+          return box.width === 0 || box.height === 0 || box.left < outer.left - 1 || box.right > outer.right + 1 ||
+            box.top < outer.top - 1 || box.bottom > outer.bottom + 1;
+        });
+        return [
+          ...outside.map(selector => `${selector} missing or outside the card`),
+          ...(Math.round(lines) === 2 ? [] : [`title on ${lines} lines`]),
+          ...(document.documentElement.scrollWidth > window.innerWidth ? ['page scrolls sideways'] : [])
+        ];
+      }, theme);
+      expect(problems, `${theme} at ${width}px`).toEqual([]);
+    }
+  }
+});
+
+test('opens Amazon in a new tab and reports the click', async ({ page, context }) => {
+  await context.route('https://www.amazon.fr/**', route => route.fulfill({ contentType: 'text/html', body: '<title>Amazon</title>' }));
+  const before = await acceptedBeacons('click');
+  await openArticle(page, '<div class="amw" id="B08N5WRWNW"></div>');
+  await expect(page.locator('#B08N5WRWNW .amw-widget-caption')).toHaveText('E2E product B08N5WRWNW');
+
+  const popup = context.waitForEvent('page');
+  await page.locator('#B08N5WRWNW .amw-widget-title').click();
+  expect((await popup).url()).toMatch(/^https:\/\/www\.amazon\.fr\/dp\/B08N5WRWNW\?tag=e2e-21/);
+  await expect.poll(() => acceptedBeacons('click')).toBe(before + 1);
+});
+
+test('counts a view even when the reader leaves at once', async ({ page }) => {
+  const before = await acceptedBeacons('view');
+  await openArticle(page, '<div class="amw" id="B08N5WRWNW"></div>');
+  await expect(page.locator('#B08N5WRWNW .amw-widget-caption')).toHaveText('E2E product B08N5WRWNW');
+
+  // Before the delay that groups the views: only pagehide can send this one
+  await page.goto(`${amw.baseUrl}/health`);
+  await expect.poll(() => acceptedBeacons('view')).toBe(before + 1);
+});
+
+test('loads a card far down the page only when the reader comes near', async ({ page }) => {
+  const products: string[] = [];
+  page.on('request', request => { if (request.url().includes('/product')) products.push(request.url()); });
+  await openArticle(page, '<div style="height: 5000px">Text</div><div class="amw" id="B08N5WRWNW"></div>');
+  const card = page.locator('#B08N5WRWNW');
+  await expect(card).toHaveClass(/amw-widget-lazy/);
+  await page.waitForTimeout(500);
+  expect(products).toEqual([]);
+
+  const reserved = await card.evaluate(element => element.getBoundingClientRect().height);
+  await card.scrollIntoViewIfNeeded();
+  await expect(card.locator('.amw-widget-caption')).toHaveText('E2E product B08N5WRWNW');
+  // The text around the card must not move when the product arrives
+  expect(await card.evaluate(element => element.getBoundingClientRect().height)).toBe(reserved);
+});
+
+test('plays the appearance effects together, then leaves the card visible', async ({ page }) => {
+  await page.addInitScript(() => { Object.assign(window, { AMW_EFFECT: 'slide+zoom+shine' }); });
+  await openArticle(page, '<div class="amw" id="B08N5WRWNW"></div>');
+  const card = page.locator('#B08N5WRWNW');
+  await expect(card).toHaveClass(/amw-effect-slide/);
+
+  const names = await card.evaluate(element => getComputedStyle(element).animationName);
+  expect(names).toContain('amw-slide-in');
+  expect(names).toContain('amw-zoom-in');
+  await expect.poll(() => card.evaluate(element => element.getAnimations({ subtree: true })
+    .filter(animation => animation.playState === 'running').length)).toBe(0);
+  await expect(card).toHaveCSS('opacity', '1');
+  await expect(card).toHaveCSS('translate', 'none');
+});
+
+test('works when the browser blocks the storage of the site', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'sessionStorage', { get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } });
+  });
+  await openArticle(page, '<div class="amw" id="B08N5WRWNW"></div>');
+  await expect(page.locator('#B08N5WRWNW .amw-widget-caption')).toHaveText('E2E product B08N5WRWNW');
+  expect(errors).toEqual([]);
 });
