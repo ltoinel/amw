@@ -11,6 +11,12 @@ changes are flagged there (Conventional Commits `!` / `BREAKING CHANGE`).
   the groups you had.
 - **Old price**: `/product` gives an optional `oldPrice`. The products already in the cache get it
   when they are next fetched from Amazon; until then `reveal` only animates the discount.
+- **Larger discount badge**: 17 px instead of 12, on a solid color of its own in each theme. The
+  height of the cards does not change.
+- **Claude outages are visible**: the portal shows a warning with the cause, and three metrics are
+  added (`amw_claude_requests_total`, `amw_redis_up`, `amw_amazon_circuit_open`). See
+  [Monitoring & backup](operations.md). After a failure of the Claude API, new recommendations wait
+  a minute before asking again.
 
 ## Upgrading to 5.12
 
