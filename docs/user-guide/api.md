@@ -102,7 +102,7 @@ passed as a parameter. `id` and `keyword` take precedence.
 | `200` | The product, cacheable like any other: the one chosen for the page, or the most clicked one of its site. |
 | `403` | New page without a `Referer` matching the hash on a host of `Server.allowedSites`. |
 | `404` | No product for this page and no clicked product on its site, or the feature is off. |
-| `503` | Daily limit reached (`Retry-After: 3600`), or the page or Claude unavailable (`Retry-After: 60`). |
+| `503` | Daily limit reached (`Retry-After: 3600`), or the page or Claude unavailable (`Retry-After: 60`), and no custom or most clicked product to show instead. When there is one, it is served with `200` and cached 5 minutes at most. |
 
 ### Rate limiting
 
