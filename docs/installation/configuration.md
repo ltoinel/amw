@@ -138,7 +138,11 @@ server refuses to start if enabled without Redis or `Server.allowedSites`, and n
 | `Recommendation.dailyLimit` | `100` | `100` | Maximum billed calls per UTC day, and ten times more page downloads. Beyond it, new pages get no card until the next day; known pages keep working. |
 | `Recommendation.fallback` | `true` | `true` | Pages without a product show the most clicked product of their site over the last 30 days. Clicks are ranked per site for the hosts of `Server.allowedSites` only, from the deployment of this version on. |
 
-A new page must send its URL in the `Referer`, which the widget asks the browser to do. A
+A new page must send its URL in the `Referer`, which the widget asks the browser to do.
+**Firefox and Safari refuse when AMW runs on another site than the page**: they send the origin only,
+so a card without an `id` stays hidden for their readers until a reader with Chrome or Edge has
+opened that page. Serve AMW under the origin of your site to avoid it (see
+[Reverse proxy](reverse-proxy.md)). A
 client can forge it, but only to designate a page of your sites. Claude spending is therefore
 bounded by your number of pages, provided your site answers 404 to unknown URLs: on a site
 answering 200 to any path, only `dailyLimit` limits it.
