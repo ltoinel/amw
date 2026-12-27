@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue';
 import { LogOut, Moon, Sun } from '@lucide/vue';
-import { MENU_VIEWS, SERVER_VIEWS, type ViewId } from '../navigation';
+import { GROUP_HEADINGS, MENU_VIEWS, SERVER_VIEWS, type ViewId } from '../navigation';
 import { theme, toggleTheme } from '../theme';
 import AmwLogo from './AmwLogo.vue';
 
@@ -65,11 +65,12 @@ function select(id: ViewId): void {
 <template>
   <nav class="activitybar" aria-label="Views">
     <!-- The home of the portal, as the logo of a site usually is -->
-    <a class="activitybar-logo" href="#/overview" aria-label="Overview"><AmwLogo /></a>
+    <a class="activitybar-logo" href="#/overview" aria-label="AMW Admin, overview"><AmwLogo /><span class="activitybar-name" aria-hidden="true"><span class="brand">AMW</span> Admin</span></a>
     <div class="activitybar-views" role="tablist" aria-orientation="vertical" aria-label="Views" @keydown="onKeydown" @focusout="onFocusout">
       <template v-for="(view, index) in MENU_VIEWS" :key="view.id">
       <!-- The views of every site sit at the bottom, apart from those of the active site -->
-      <div v-if="SERVER_VIEWS.includes(view.id) && !SERVER_VIEWS.includes(MENU_VIEWS[index - 1]?.id)" class="activity-spacer" aria-hidden="true" />
+      <div v-if="SERVER_VIEWS.includes(view.id) && !SERVER_VIEWS.includes(MENU_VIEWS[index - 1]?.id)" class="activity-spacer" aria-hidden="true"><span>{{ GROUP_HEADINGS[view.id] }}</span></div>
+      <div v-else-if="GROUP_HEADINGS[view.id]" class="activity-group" aria-hidden="true">{{ GROUP_HEADINGS[view.id] }}</div>
       <button
         :id="`tab-${view.id}`"
         ref="tabs"
@@ -100,10 +101,12 @@ function select(id: ViewId): void {
       >
         <Sun v-if="theme === 'dark'" class="icon" aria-hidden="true" />
         <Moon v-else class="icon" aria-hidden="true" />
+        <span class="activity-label" aria-hidden="true">{{ theme === 'dark' ? 'Light theme' : 'Dark theme' }}</span>
         <span class="tooltip" aria-hidden="true">{{ theme === 'dark' ? 'Light theme' : 'Dark theme' }}</span>
       </button>
       <button type="button" class="activity sign-out" aria-label="Sign out" @click="emit('logout')">
         <LogOut class="icon" aria-hidden="true" />
+        <span class="activity-label" aria-hidden="true">Sign out</span>
         <span class="tooltip" aria-hidden="true">Sign out</span>
       </button>
     </div>
