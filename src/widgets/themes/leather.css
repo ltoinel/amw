@@ -1,44 +1,32 @@
-/* A stitched leather tag: tan hide, cream thread inside the edge, mustard button */
+/* Saddle leather: dark brown, serif titles, a tan button */
 .amw-widget[data-amw-theme="leather"] {
-    --amw-font: Rockwell, "Roboto Slab", Georgia, serif;
-    --amw-surface: #5a3a22;
-    --amw-bg: #5a3a22;
-    --amw-border: 2px solid #5a3a22;
-    --amw-radius: 18px;
-    --amw-shadow: 0 3px 10px rgba(16, 24, 32, 0.3);
-    --amw-shadow-hover: 0 5px 14px rgba(16, 24, 32, 0.42);
-    --amw-shine: transparent;
-    --amw-text: #fbf3e4;
-    --amw-text-muted: #ead9c0;
-    --amw-link-hover: #f2c14e;
-    --amw-focus: #f2c14e;
-    --amw-img-bg: #fbf3e4;
-    --amw-img-radius: 15px 0 0 15px;
-    --amw-btn-radius: 14px;
-    --amw-buy-bg: #f2c14e;
+    --amw-surface: #3f2b1f;
+    --amw-bg: #3f2b1f;
+    --amw-border: 1px solid #5d4434;
+    --amw-radius: 10px;
+    --amw-shadow: 0 1px 2px rgba(40, 24, 14, 0.12), 0 4px 12px rgba(40, 24, 14, 0.08);
+    --amw-shadow-hover: 0 2px 4px rgba(40, 24, 14, 0.12), 0 10px 24px rgba(40, 24, 14, 0.18);
+    --amw-text: #f8f0e4;
+    --amw-text-muted: #cbb7a2;
+    --amw-link-hover: #f8f0e4;
+    --amw-focus: #e0b27a;
+    --amw-img-radius: 6px;
+    --amw-btn-radius: 6px;
+    --amw-buy-bg: #d9a566;
     --amw-buy-text: #2b1a0e;
-    --amw-price: #ffe1a1;
-    --amw-badge-bg: #fbf3e4;
-    --amw-badge-text: #5a3a22;
-    --amw-banner-bg: #f2c14e;
-    --amw-banner-text: #2b1a0e;
-    --amw-lazy-from: #5a3a22;
-    --amw-lazy-to: #6b472b;
-    --amw-lazy-text: #ead9c0;
+    --amw-price: #f8f0e4;
+    --amw-badge-bg: #5c4231;
+    --amw-badge-text: #f6d9b0;
+    --amw-banner-bg: #523a2b;
+    --amw-banner-text: #e0cfbc;
+    --amw-lazy-from: #3f2b1f;
+    --amw-lazy-to: #4d3627;
+    --amw-lazy-text: #cbb7a2;
     --amw-lazy-track: #8f6a4c;
-    --amw-lazy-head: #fbf3e4;
+    --amw-lazy-head: #e0b27a;
 }
 
-.amw-widget[data-amw-theme="leather"]:not(.amw-widget-lazy)::before {
-    content: '';
-    position: absolute;
-    inset: 5px;
-    border: 2px dashed #ead9c0;
-    border-radius: 13px;
-    pointer-events: none;
-    z-index: 1;
-}
-
-.amw-widget[data-amw-theme="leather"] .amw-widget-body {
-    padding: 18px 24px;
+.amw-widget[data-amw-theme="leather"] .amw-widget-title,
+.amw-widget[data-amw-theme="leather"] .amw-widget-price {
+    font-family: Georgia, "Times New Roman", "Liberation Serif", serif;
 }

@@ -1,44 +1,40 @@
-/* A till receipt: thermal print, a tear-off edge, the product stapled beside the lines */
+/* A till receipt: thermal paper, monospace print, a dashed rule before the small print */
 .amw-widget[data-amw-theme="receipt"] {
-    --amw-font: ui-monospace, "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
-    --amw-surface: #eef0ec;
-    --amw-bg: #eef0ec;
-    --amw-border: 0 none;
-    --amw-radius: 0;
+    --amw-font: ui-monospace, "Cascadia Code", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    --amw-surface: #fbfbf8;
+    --amw-bg: #fbfbf8;
+    --amw-border: 1px solid #d9dad4;
+    --amw-radius: 2px;
     --amw-shadow: none;
     --amw-shadow-hover: none;
     --amw-lift: none;
-    --amw-shine: transparent;
     --amw-text: #1c1d1f;
-    --amw-text-muted: #55585c;
+    --amw-text-muted: #5d6064;
     --amw-link-hover: #1c1d1f;
     --amw-focus: #1c1d1f;
-    --amw-img-bg: #ffffff;
-    --amw-img-radius: 0;
-    --amw-btn-radius: 0;
+    --amw-img-radius: 2px;
+    --amw-btn-radius: 2px;
     --amw-buy-bg: #1c1d1f;
-    --amw-buy-text: #eef0ec;
+    --amw-buy-text: #fbfbf8;
     --amw-price: #1c1d1f;
-    --amw-badge-bg: #1c1d1f;
-    --amw-badge-text: #eef0ec;
-    --amw-lazy-from: #e2e4df;
-    --amw-lazy-to: #eef0ec;
-    --amw-lazy-text: #55585c;
+    --amw-badge-bg: #e6e7e1;
+    --amw-badge-text: #1c1d1f;
+    --amw-banner-bg: #e6e7e1;
+    --amw-banner-text: #3b3d40;
+    --amw-lazy-from: #fbfbf8;
+    --amw-lazy-to: #f0f1ec;
+    --amw-lazy-text: #5d6064;
     --amw-lazy-track: #b9bcb7;
     --amw-lazy-head: #1c1d1f;
-    padding-bottom: 10px;
-    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
-    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
 }
 
-.amw-widget[data-amw-theme="receipt"] .amw-widget-content {
-    border-left: 2px dashed #8d9089;
+.amw-widget[data-amw-theme="receipt"] .amw-widget-text {
+    /* Monospace takes a line or two more, which would push the page when the card loads */
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    border-top: 1px dashed #b4b7b0;
+    padding-top: 8px;
 }
 
 .amw-widget[data-amw-theme="receipt"] .amw-widget-title {
-    text-transform: uppercase;
-}
-
-.amw-widget[data-amw-theme="receipt"] .amw-widget-banner {
-    display: none;
+    font-size: 14px;
 }

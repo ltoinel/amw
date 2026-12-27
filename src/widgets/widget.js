@@ -1291,7 +1291,7 @@
      */
     /**
      * A banner of the site, outside Amazon: its title, image and link, with none of the Amazon
-     * marks (price, date, disclosure, #Amazon ribbon), no structured data and no beacon, which
+     * marks (price, date, disclosure, #Amazon label), no structured data and no beacon, which
      * count Amazon products.
      */
     function updateWidgetWithBanner(banner, widgetElement, language) {

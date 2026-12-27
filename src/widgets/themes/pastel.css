@@ -1,29 +1,27 @@
-/* A soft card: pale gradient, very round corners, a pill-shaped button */
+/* A soft card: a pale lilac tint, round corners, a pill-shaped plum button */
 .amw-widget[data-amw-theme="pastel"] {
-    --amw-font: "Segoe UI", "Helvetica Neue", Roboto, Arial, sans-serif;
-    --amw-surface: #fdf2f8;
-    --amw-bg: linear-gradient(135deg, #fdf2f8 0%, #eff6ff 100%);
-    --amw-border: 1px solid #f5d0e6;
-    --amw-radius: 20px;
-    --amw-shadow: 0 6px 18px rgba(162, 28, 175, 0.12);
-    --amw-shadow-hover: 0 10px 26px rgba(162, 28, 175, 0.2);
-    --amw-shine: rgba(255, 255, 255, 0.6);
-    --amw-text: #4a2545;
-    --amw-text-muted: #7a5172;
-    --amw-link-hover: #a21caf;
-    --amw-focus: #7c3aed;
-    --amw-img-bg: #ffffff;
-    --amw-img-radius: 20px 0 0 20px;
+    --amw-surface: #faf6fb;
+    --amw-bg: linear-gradient(135deg, #fbf5fa 0%, #f4f6fc 100%);
+    --amw-border: 1px solid #e6dcea;
+    --amw-radius: 18px;
+    --amw-shadow: 0 1px 2px rgba(84, 48, 96, 0.12), 0 4px 12px rgba(84, 48, 96, 0.08);
+    --amw-shadow-hover: 0 2px 4px rgba(84, 48, 96, 0.12), 0 10px 24px rgba(84, 48, 96, 0.18);
+    --amw-text: #3b2a40;
+    --amw-text-muted: #6f5f75;
+    --amw-link-hover: #3b2a40;
+    --amw-focus: #7a4a8c;
+    --amw-img-radius: 12px;
     --amw-btn-radius: 999px;
-    --amw-buy-bg: #a21caf;
+    --amw-buy-bg: #7a4a8c;
     --amw-buy-text: #ffffff;
-    --amw-price: #8a2a6b;
-    --amw-badge-bg: #7c3aed;
-    --amw-badge-text: #ffffff;
-    --amw-banner-bg: #a21caf;
-    --amw-lazy-from: #fdf2f8;
-    --amw-lazy-to: #eff6ff;
-    --amw-lazy-text: #7a5172;
-    --amw-lazy-track: #f5d0e6;
-    --amw-lazy-head: #a21caf;
+    --amw-price: #3b2a40;
+    --amw-badge-bg: #eedff2;
+    --amw-badge-text: #66367a;
+    --amw-banner-bg: #ece4f0;
+    --amw-banner-text: #5b4a62;
+    --amw-lazy-from: #faf6fb;
+    --amw-lazy-to: #f1eaf4;
+    --amw-lazy-text: #6f5f75;
+    --amw-lazy-track: #dccbe2;
+    --amw-lazy-head: #7a4a8c;
 }

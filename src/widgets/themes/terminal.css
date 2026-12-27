@@ -1,35 +1,43 @@
-/* A command line: green phosphor on a black screen, a prompt before the title */
+/* A command line: green on near black, a prompt before the title */
 .amw-widget[data-amw-theme="terminal"] {
-    --amw-font: ui-monospace, "Cascadia Code", "DejaVu Sans Mono", Menlo, Consolas, monospace;
-    --amw-surface: #0c1410;
-    --amw-bg: #0c1410;
-    --amw-border: 1px solid #2f6b4a;
-    --amw-radius: 4px;
+    --amw-font: ui-monospace, "Cascadia Code", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    --amw-surface: #0e1512;
+    --amw-bg: #0e1512;
+    --amw-border: 1px solid #2a3b33;
+    --amw-radius: 6px;
     --amw-shadow: none;
-    --amw-shadow-hover: 0 0 0 1px #39d98a;
+    --amw-shadow-hover: none;
     --amw-lift: none;
-    --amw-shine: transparent;
-    --amw-text: #d7f5e3;
-    --amw-text-muted: #8fbfa4;
-    --amw-link-hover: #ffffff;
-    --amw-focus: #7dffb0;
-    --amw-img-bg: #ffffff;
-    --amw-img-radius: 0;
-    --amw-btn-radius: 0;
-    --amw-buy-bg: #39d98a;
+    --amw-text: #dcebe3;
+    --amw-text-muted: #8fa99b;
+    --amw-link-hover: #dcebe3;
+    --amw-focus: #5fdc9f;
+    --amw-img-radius: 4px;
+    --amw-btn-radius: 4px;
+    --amw-buy-bg: #46c98b;
     --amw-buy-text: #06130c;
-    --amw-price: #7dffb0;
-    --amw-badge-bg: #39d98a;
-    --amw-badge-text: #06130c;
-    --amw-banner-bg: #2f6b4a;
-    --amw-lazy-from: #0c1410;
-    --amw-lazy-to: #14231b;
-    --amw-lazy-text: #8fbfa4;
-    --amw-lazy-track: #2f6b4a;
-    --amw-lazy-head: #7dffb0;
+    --amw-price: #7be8b2;
+    --amw-badge-bg: #17382a;
+    --amw-badge-text: #8df0c0;
+    --amw-banner-bg: #1a2620;
+    --amw-banner-text: #a9c4b6;
+    --amw-lazy-from: #0e1512;
+    --amw-lazy-to: #17211c;
+    --amw-lazy-text: #8fa99b;
+    --amw-lazy-track: #3a5a4a;
+    --amw-lazy-head: #5fdc9f;
+}
+
+.amw-widget[data-amw-theme="terminal"] .amw-widget-title {
+    font-size: 14px;
 }
 
 .amw-widget[data-amw-theme="terminal"] .amw-widget-title::before {
     content: "> ";
-    color: #39d98a;
+    color: #46c98b;
+}
+
+/* Monospace takes a line or two more, which would push the page when the card loads */
+.amw-widget[data-amw-theme="terminal"] .amw-widget-text {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }

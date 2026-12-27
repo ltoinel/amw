@@ -1,33 +1,32 @@
-/* A winter evening: fir green card, a light snowfall of dots, red button, gold badge. A still pattern: no animation */
+/* A winter evening: fir green, a thin gold edge, a deep red button */
 .amw-widget[data-amw-theme="christmas"] {
-    --amw-font: Georgia, "Times New Roman", serif;
-    --amw-surface: #0f3d2e;
-    --amw-bg:
-        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.35) 0 1.5px, transparent 2px) 0 0 / 46px 46px,
-        radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.22) 0 1px, transparent 1.5px) 0 0 / 31px 31px,
-        linear-gradient(160deg, #134e3a 0%, #0b2f23 100%);
-    --amw-border: 2px solid #c9a227;
+    --amw-surface: #14392c;
+    --amw-bg: #14392c;
+    --amw-border: 1px solid #9c8442;
     --amw-radius: 12px;
-    --amw-shadow: 0 6px 18px rgba(11, 47, 35, 0.35);
-    --amw-shadow-hover: 0 10px 26px rgba(11, 47, 35, 0.5);
-    --amw-shine: rgba(255, 255, 255, 0.25);
-    --amw-text: #fdfaf2;
-    --amw-text-muted: #cfe3d6;
-    --amw-link-hover: #f6d77a;
-    --amw-focus: #f6d77a;
-    --amw-img-bg: #ffffff;
-    --amw-img-radius: 10px 0 0 10px;
-    --amw-btn-radius: 999px;
-    --amw-buy-bg: #c8102e;
+    --amw-shadow: 0 1px 2px rgba(11, 47, 35, 0.12), 0 4px 12px rgba(11, 47, 35, 0.08);
+    --amw-shadow-hover: 0 2px 4px rgba(11, 47, 35, 0.12), 0 10px 24px rgba(11, 47, 35, 0.18);
+    --amw-text: #fbf7ec;
+    --amw-text-muted: #b9cdc1;
+    --amw-link-hover: #fbf7ec;
+    --amw-focus: #e8cd83;
+    --amw-img-radius: 8px;
+    --amw-btn-radius: 8px;
+    --amw-buy-bg: #b4232f;
     --amw-buy-text: #ffffff;
-    --amw-price: #f6d77a;
-    --amw-badge-bg: #c9a227;
-    --amw-badge-text: #0b2f23;
-    --amw-banner-bg: #c8102e;
-    --amw-banner-text: #ffffff;
-    --amw-lazy-from: #134e3a;
-    --amw-lazy-to: #0b2f23;
-    --amw-lazy-text: #cfe3d6;
+    --amw-price: #f0d68c;
+    --amw-badge-bg: #3b4a2a;
+    --amw-badge-text: #f3dc9a;
+    --amw-banner-bg: #24503f;
+    --amw-banner-text: #d3e2d9;
+    --amw-lazy-from: #14392c;
+    --amw-lazy-to: #1c4a3a;
+    --amw-lazy-text: #b9cdc1;
     --amw-lazy-track: #2c6b52;
-    --amw-lazy-head: #c9a227;
+    --amw-lazy-head: #e8cd83;
+}
+
+.amw-widget[data-amw-theme="christmas"] .amw-widget-title,
+.amw-widget[data-amw-theme="christmas"] .amw-widget-price {
+    font-family: Georgia, "Times New Roman", "Liberation Serif", serif;
 }

@@ -1,44 +1,27 @@
-/* A mountain patch: slate cloth, snow white thread inside the edge, red-orange button */
+/* A mountain ridge: cool slate, snow white text, a coral button */
 .amw-widget[data-amw-theme="alpine"] {
-    --amw-font: Rockwell, "Roboto Slab", Georgia, serif;
-    --amw-surface: #2f3e46;
-    --amw-bg: #2f3e46;
-    --amw-border: 2px solid #2f3e46;
-    --amw-radius: 18px;
-    --amw-shadow: 0 3px 10px rgba(16, 24, 32, 0.3);
-    --amw-shadow-hover: 0 5px 14px rgba(16, 24, 32, 0.42);
-    --amw-shine: transparent;
-    --amw-text: #f5f7f8;
-    --amw-text-muted: #cfd8dc;
-    --amw-link-hover: #ffb199;
-    --amw-focus: #ff8a65;
-    --amw-img-bg: #f5f7f8;
-    --amw-img-radius: 15px 0 0 15px;
-    --amw-btn-radius: 14px;
-    --amw-buy-bg: #ff7a50;
+    --amw-surface: #2a353c;
+    --amw-bg: #2a353c;
+    --amw-border: 1px solid #46545d;
+    --amw-radius: 12px;
+    --amw-shadow: 0 1px 2px rgba(16, 24, 32, 0.12), 0 4px 12px rgba(16, 24, 32, 0.08);
+    --amw-shadow-hover: 0 2px 4px rgba(16, 24, 32, 0.12), 0 10px 24px rgba(16, 24, 32, 0.18);
+    --amw-text: #f3f6f8;
+    --amw-text-muted: #b3c0c8;
+    --amw-link-hover: #f3f6f8;
+    --amw-focus: #f29a80;
+    --amw-img-radius: 8px;
+    --amw-btn-radius: 8px;
+    --amw-buy-bg: #ee8a6d;
     --amw-buy-text: #1c2428;
-    --amw-price: #ffd0bf;
-    --amw-badge-bg: #f5f7f8;
-    --amw-badge-text: #2f3e46;
-    --amw-banner-bg: #ff7a50;
-    --amw-banner-text: #1c2428;
-    --amw-lazy-from: #2f3e46;
-    --amw-lazy-to: #3a4c55;
-    --amw-lazy-text: #cfd8dc;
+    --amw-price: #f3f6f8;
+    --amw-badge-bg: #43525b;
+    --amw-badge-text: #ffd3c5;
+    --amw-banner-bg: #384750;
+    --amw-banner-text: #ccd7dd;
+    --amw-lazy-from: #2a353c;
+    --amw-lazy-to: #35434b;
+    --amw-lazy-text: #b3c0c8;
     --amw-lazy-track: #5d737e;
-    --amw-lazy-head: #f5f7f8;
-}
-
-.amw-widget[data-amw-theme="alpine"]:not(.amw-widget-lazy)::before {
-    content: '';
-    position: absolute;
-    inset: 5px;
-    border: 2px dashed #e9eef0;
-    border-radius: 13px;
-    pointer-events: none;
-    z-index: 1;
-}
-
-.amw-widget[data-amw-theme="alpine"] .amw-widget-body {
-    padding: 18px 24px;
+    --amw-lazy-head: #f29a80;
 }

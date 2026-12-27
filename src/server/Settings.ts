@@ -117,7 +117,7 @@ interface DealsConfig {
   minSavingPercent: number;
 }
 
-/** A card of the site's own, outside Amazon: no price, no Amazon ribbon, no affiliate disclosure. */
+/** A card of the site's own, outside Amazon: no price, no Amazon label, no affiliate disclosure. */
 interface Banner {
   id: string;
   title: string;

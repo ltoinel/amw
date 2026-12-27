@@ -6,42 +6,43 @@
 
 .amw-widget {
     /* Theme tokens: a theme or a host page changes the look by overriding these */
-    --amw-font: ubuntu, sans-serif;
-    --amw-surface: #333;
-    --amw-bg: linear-gradient(135deg, #333 0%, #444 100%);
-    --amw-border: 2px solid #8b5cf6;
+    --amw-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --amw-surface: #1d2027;
+    --amw-bg: #1d2027;
+    --amw-border: 1px solid #343944;
     --amw-radius: 12px;
-    --amw-shadow: 0 4px 20px rgba(0,0,0,0.15);
-    --amw-shadow-hover: 0 6px 25px rgba(139, 92, 246, 0.3);
-    --amw-lift: translateY(-2px);
-    --amw-shine: rgba(255, 255, 255, 0.4);
-    --amw-text: #FFF;
-    --amw-text-muted: #bbb;
-    --amw-link-hover: #CCC;
-    --amw-focus: #ffc107;
+    --amw-shadow: 0 1px 2px rgba(15, 18, 25, 0.12), 0 4px 12px rgba(15, 18, 25, 0.08);
+    --amw-shadow-hover: 0 2px 4px rgba(15, 18, 25, 0.14), 0 10px 24px rgba(15, 18, 25, 0.16);
+    --amw-lift: translateY(-1px);
+    /* The streak of the shine effect on the button */
+    --amw-shine: rgba(255, 255, 255, 0.45);
+    --amw-text: #f4f5f7;
+    --amw-text-muted: #a9afbb;
+    --amw-link-hover: #ffffff;
+    --amw-focus: #b9a5ff;
     --amw-img-bg: #ffffff;
-    --amw-img-radius: 8px 0 0 8px;
-    --amw-btn-radius: 6px;
-    --amw-buy-bg: #eccf00;
-    --amw-buy-text: #5c3d8f;
-    --amw-price: #2ecc71;
+    --amw-img-radius: 8px;
+    --amw-btn-radius: 8px;
+    --amw-buy-bg: #7450d8;
+    --amw-buy-text: #ffffff;
+    --amw-price: #ffffff;
     --amw-price-bg: transparent;
     --amw-price-padding: 0;
     --amw-price-radius: 0;
     --amw-price-transform: none;
-    --amw-badge-bg: #cc3a2c;
-    --amw-badge-text: #fff;
-    --amw-banner-bg: #222;
-    --amw-banner-text: #fff;
-    --amw-lazy-from: #333;
-    --amw-lazy-to: #444;
-    --amw-lazy-text: #bbb;
-    --amw-lazy-track: #666;
-    --amw-lazy-head: #fff;
+    --amw-badge-bg: #1f4d3a;
+    --amw-badge-text: #a6efc8;
+    --amw-banner-bg: #2c313b;
+    --amw-banner-text: #c9ced8;
+    --amw-lazy-from: #1d2027;
+    --amw-lazy-to: #272b34;
+    --amw-lazy-text: #a9afbb;
+    --amw-lazy-track: #4a505d;
+    --amw-lazy-head: #ffffff;
     /* Side of the image, which sets the height of the card */
     --amw-img-size: 160px;
     /* Reserved from the placeholder on: a card that grows when it loads pushes the text (CLS) */
-    --amw-card-height: 180px;
+    --amw-card-height: 184px;
 
     unset: all;
     max-width: 100%;
@@ -58,29 +59,7 @@
     background: var(--amw-bg);
     position: relative;
     cursor: pointer;
-    transition: transform 0.2s ease;
-}
-
-.amw-widget::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(
-        90deg,
-        transparent,
-        var(--amw-shine),
-        transparent
-    );
-    transition: left 0.5s ease-in-out;
-    z-index: 1;
-    pointer-events: none;
-}
-
-.amw-widget:hover::after {
-    left: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .amw-widget:hover {
@@ -93,7 +72,6 @@
     text-decoration: none;
     display: flex;
     width: 100%;
-    height: 100%;
     position: relative;
 }
 
@@ -105,7 +83,7 @@
 .amw-widget-main-link:focus-visible {
     outline: 3px solid var(--amw-focus);
     outline-offset: -3px;
-    border-radius: 10px;
+    border-radius: var(--amw-radius);
 }
 
 .amw-widget a {
@@ -122,6 +100,9 @@
     /* A fixed size rather than a share of the width: the height of the card does not depend on it */
     flex: 0 0 var(--amw-img-size);
     max-width: var(--amw-img-size);
+    /* A tile of its own: product photos have a white background, which would cut a dark card in two */
+    margin: 10px 0 10px 10px;
+    border-radius: var(--amw-img-radius);
     /* As high as the card, whatever the length of the text */
     align-self: stretch;
     background-color: var(--amw-img-bg);
@@ -137,15 +118,13 @@
     box-sizing: border-box;
     padding: 6px;
     border-radius: var(--amw-img-radius);
-    transform-origin: 0%;
-    transition: transform 0.3s ease-out, filter 0.3s ease-in-out;
+    transition: transform 0.3s ease-out;
     display: none;
-    will-change: transform;
     background-color: var(--amw-img-bg);
 }
 
-.amw-widget-img:hover {
-    transform: scale(1.05);
+.amw-widget:hover .amw-widget-img {
+    transform: scale(1.03);
 }
 
 .amw-widget-content {
@@ -153,21 +132,18 @@
     /* Without it a long word of the title widens the card */
     min-width: 0;
     display: none;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
+    align-self: center;
 }
 
 .amw-widget-body {
     display: none;
-    /* Wider on the right: the #Amazon ribbon covers the bottom right corner */
-    padding: 16px 48px 16px 20px;
+    padding: 14px 20px;
 }
 
 .amw-widget-title {
-    font-size: 0.8em;
-    font-weight: bold;
-    margin-bottom: 12px;
+    font-size: clamp(14px, 0.92em, 16px);
+    font-weight: 600;
+    margin-bottom: 10px;
     /* Two lines at most, cut by the browser after a whole word */
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -175,36 +151,38 @@
     line-clamp: 2;
     overflow: hidden;
     overflow-wrap: anywhere;
-    line-height: 1.35;
+    line-height: 1.4;
     color: var(--amw-text);
 }
 
 .amw-widget-text {
-    margin-top: 10px;
+    margin: 10px 0 0;
+    /* Leaves the bottom right corner to the #Amazon label */
+    padding-right: 72px;
     color: var(--amw-text);
     /* The price disclaimer and the disclosure are required: they must stay readable */
-    font-size: clamp(11px, 0.65em, 13px);
-    line-height: 1.4;
+    font-size: clamp(11px, 0.65em, 12px);
+    line-height: 1.45;
 }
 
 .amw-widget-btn {
     display: inline-block;
-    font-weight: bold;
-    margin-right: 15px;
-    padding: 4px 10px;
+    font-weight: 600;
+    padding: 8px 14px;
     border: none;
     border-radius: var(--amw-btn-radius);
     text-decoration: none;
     cursor: pointer;
-    font-size: 0.8em;
-    transition: background-color 0.2s;
+    font-size: 13px;
+    line-height: 1.25;
     pointer-events: none;
 }
 
 .amw-widget-buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    align-items: center;
+    gap: 6px 16px;
 }
 
 .amw-widget-btn-success {
@@ -227,25 +205,27 @@
     padding: var(--amw-price-padding) !important;
     display: flex !important;
     align-items: center !important;
-    gap: 8px !important;
+    flex-wrap: wrap;
+    gap: 4px 8px !important;
     border-radius: var(--amw-price-radius) !important;
     color: var(--amw-price) !important;
     transform: var(--amw-price-transform);
-    font-size: 20px !important;
-    font-weight: 800 !important;
+    font-size: 21px !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
 }
 
 .amw-widget-badge {
     background: var(--amw-badge-bg) !important;
     color: var(--amw-badge-text) !important;
     font-size: 12px !important;
-    font-weight: 700 !important;
-    padding: 4px 8px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    padding: 3px 7px !important;
     border-radius: 4px !important;
     margin-left: 0 !important;
-    letter-spacing: 0.5px;
-    /* Three blinks only: content blinking for more than 5 s fails WCAG 2.2.2 */
-    animation: blinker 1s linear 3;
+    letter-spacing: 0;
 }
 
 .amw-widget-spinner {
@@ -329,7 +309,6 @@
 
 .amw-widget-timestamp,
 .amw-widget-disclosure {
-    margin-top: 6px;
     display: block;
     color: var(--amw-text-muted);
 }
@@ -340,17 +319,16 @@
 
 .amw-widget-banner {
     position: absolute;
-    bottom: 0;
-    right: 0;
+    bottom: 12px;
+    right: 12px;
     background: var(--amw-banner-bg);
     color: var(--amw-banner-text);
-    font-weight: bold;
-    padding: 2px 40px;
-    transform: rotate(-45deg) translate(50%, -130%);
-    transform-origin: bottom right;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    padding: 3px 8px;
+    border-radius: 4px;
     pointer-events: none;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
-    font-size: 0.7em;
 }
 
 /*
@@ -366,12 +344,6 @@
     50% {
         opacity: 1;
         transform: none;
-    }
-}
-
-@keyframes blinker {
-    50% {
-        opacity: 0;
     }
 }
 
@@ -406,7 +378,7 @@
     animation: var(--amw-anim-fade, none), var(--amw-anim-slide, none), var(--amw-anim-zoom, none);
 }
 .amw-effect-pulse .amw-widget-btn-warning { animation: amw-pulse var(--amw-pulse-duration, 0.8s) ease-in-out 0.3s 2; }
-/* Once on display, unlike the sweep of the whole card on hover: no loop, to stay unlike an ad.
+/* Once on display: no loop, to stay unlike an ad.
    Under reduced motion the streak stays outside the button, hidden by its overflow */
 .amw-effect-shine .amw-widget-btn-warning { position: relative; overflow: hidden; }
 .amw-effect-shine .amw-widget-btn-warning::after {
@@ -442,12 +414,12 @@
 /* Responsive design */
 @media (max-width: 576px) {
     .amw-widget {
-        --amw-img-size: 88px;
+        --amw-img-size: 84px;
         --amw-card-height: 220px;
     }
 
     .amw-widget-body {
-        padding: 12px 28px 12px 14px;
+        padding: 12px 14px;
     }
 
     .amw-widget-btn-warning {
@@ -456,21 +428,29 @@
 
     /* The price disclaimer and the disclosure must stay visible on small screens too */
     .amw-widget-text {
-        margin-top: 4px;
+        margin-top: 6px;
+        padding-right: 0;
+    }
+
+    /* Under the product, on the tile: the text needs the whole width of its column */
+    .amw-widget-banner {
+        right: auto;
+        bottom: 16px;
+        left: calc(10px + var(--amw-img-size) / 2);
+        transform: translateX(-50%);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .amw-widget,
     .amw-widget *,
-    .amw-widget::after,
     .amw-widget *::after {
         animation: none !important;
         transition: none !important;
     }
 
     .amw-widget:hover,
-    .amw-widget-img:hover {
+    .amw-widget:hover .amw-widget-img {
         transform: none;
     }
 
@@ -509,7 +489,6 @@
 }
 
 .amw-widget-compact .amw-widget-body {
-    /* No #Amazon ribbon to leave room for */
     padding: 10px 14px;
 }
 
@@ -519,4 +498,6 @@
 
 .amw-widget-compact .amw-widget-text {
     margin-top: 6px;
+    /* No #Amazon label to leave room for */
+    padding-right: 0;
 }

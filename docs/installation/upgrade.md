@@ -3,6 +3,16 @@
 Read the [release notes](https://github.com/ltoinel/amw/releases) first: breaking
 changes are flagged there (Conventional Commits `!` / `BREAKING CHANGE`).
 
+## Upgrading to the next release
+
+- **Redesigned cards**: the default look and every theme are more sober. The names of the themes
+  and the `--amw-*` variables are unchanged, so there is nothing to configure, but the cards of
+  your site change. The product sits on its own white tile, the *#Amazon* corner ribbon is now a
+  small label, the discount no longer blinks and no light sweeps across the card on hover. The
+  default card is graphite with a violet button. If you override `--amw-*` variables, check the
+  result: `--amw-img-radius` now rounds the four corners of the tile, and `--amw-shine` only
+  colors the shine effect of the button.
+
 ## Upgrading to 5.11
 
 - **Custom products drawn at random**: the cards no longer show the first products of the custom

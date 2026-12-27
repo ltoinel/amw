@@ -79,6 +79,12 @@ describe('theme definitions', () => {
     expect(css).not.toMatch(/@import|@font-face|url\(/);
   });
 
+  it('keeps the streak of the shine effect visible in every theme', () => {
+    WIDGET_THEMES.forEach(theme => {
+      expect({ theme, shine: resolvedTokens(theme)['--amw-shine'] }).not.toEqual({ theme, shine: 'transparent' });
+    });
+  });
+
   // The native theme takes its colors from the host page, whose contrast is the host's own
   it.each(WIDGET_THEMES.filter(theme => theme !== 'native'))('keeps %s readable (WCAG AA)', theme => {
     const tokens = resolvedTokens(theme);
@@ -90,6 +96,7 @@ describe('theme definitions', () => {
       ['price', tokens['--amw-price'], priceBackground],
       ['buy', tokens['--amw-buy-text'], tokens['--amw-buy-bg']],
       ['savings', tokens['--amw-badge-text'], tokens['--amw-badge-bg']],
+      ['label', tokens['--amw-banner-text'], tokens['--amw-banner-bg']],
     ];
     pairs.forEach(([name, foreground, background]) => {
       expect({ name, ratio: contrast(foreground, background) >= 4.5 }).toEqual({ name, ratio: true });

@@ -18,7 +18,7 @@ embed them.
 | Savings badge | `-NN%`, shown only when the offer has a discount. |
 | Call to action | A localized button label (see [Languages](#languages)). |
 | Last update | When AMW fetched the product from Amazon, formatted with the visitor's locale. A long [cache](caching.md) means an older date. |
-| `#Amazon` ribbon | Corner ribbon telling visitors the link leads to Amazon. |
+| `#Amazon` label | Small label telling visitors the link leads to Amazon. |
 
 The **whole card is a link** to the product page on Amazon, carrying your partner tag,
 opened in a new tab with `rel="sponsored nofollow"` as search engines expect for
@@ -38,7 +38,7 @@ enter the viewport, using `IntersectionObserver`), so a long article with many p
 loads as fast as one without.
 
 A card **appears only with its product**: until the answer arrives it stays invisible,
-but keeps the height it will take (180 px, 220 px on screens narrower than 576 px), so
+but keeps the height it will take (184 px, 220 px on screens narrower than 576 px), so
 the text of the article does not move when it shows up.
 
 Browsers without `IntersectionObserver` load every card immediately. Cards added to the
@@ -123,7 +123,7 @@ clicks, and a movement can also feel like an advertisement: measure before keepi
 
     ![The default theme](../assets/screenshots/theme-default.png){ loading=lazy }
 
-    Dark gradient with a violet border.
+    Graphite card with a violet button.
 
 === "native"
 
@@ -139,113 +139,113 @@ clicks, and a movement can also feel like an advertisement: measure before keepi
 
     ![The shelf theme](../assets/screenshots/theme-shelf.png){ loading=lazy }
 
-    White board, red rail, price on a yellow tag.
+    White board, thin red rail, price on a flat yellow tag.
 
 === "receipt"
 
     ![The receipt theme](../assets/screenshots/theme-receipt.png){ loading=lazy }
 
-    Till receipt with a tear-off edge.
+    Thermal paper and monospace print, with a dashed rule before the small print.
 
 === "blueprint"
 
     ![The blueprint theme](../assets/screenshots/theme-blueprint.png){ loading=lazy }
 
-    Blue sheet with a drafting grid.
+    Navy sheet with a faint drafting grid.
 
 === "outdoor"
 
     ![The outdoor theme](../assets/screenshots/theme-outdoor.png){ loading=lazy }
 
-    Pine green patch with a stitched line.
+    Deep pine green, cream text and a soft amber button.
 
 === "terminal"
 
     ![The terminal theme](../assets/screenshots/theme-terminal.png){ loading=lazy }
 
-    Green phosphor on a black screen, with a prompt before the title.
+    Green on near black, with a prompt before the title.
 
 === "magazine"
 
     ![The magazine theme](../assets/screenshots/theme-magazine.png){ loading=lazy }
 
-    Cream paper, serif type and printed rules.
+    Off-white paper, serif titles and two printed rules.
 
 === "pastel"
 
     ![The pastel theme](../assets/screenshots/theme-pastel.png){ loading=lazy }
 
-    Pale gradient, very round corners and a pill-shaped button.
+    Pale lilac tint, round corners and a pill-shaped plum button.
 
 === "neon"
 
     ![The neon theme](../assets/screenshots/theme-neon.png){ loading=lazy }
 
-    Deep purple night, a pink tube around the card and a cyan price. The glow does not move.
+    Deep indigo, a thin magenta edge with a faint glow, and a cyan price.
 
 === "denim"
 
     ![The denim theme](../assets/screenshots/theme-denim.png){ loading=lazy }
 
-    The outdoor patch in indigo denim, with copper stitches and an amber button.
+    Indigo cloth with a faint twill, and a copper button.
 
 === "leather"
 
     ![The leather theme](../assets/screenshots/theme-leather.png){ loading=lazy }
 
-    The outdoor patch in tan leather, with cream stitches and a mustard button.
+    Dark saddle brown, serif titles and a tan button.
 
 === "canvas"
 
     ![The canvas theme](../assets/screenshots/theme-canvas.png){ loading=lazy }
 
-    The light variant of the outdoor patch: sand canvas, pine stitches, an orange button.
+    Light sand card, with pine green text and button.
 
 === "alpine"
 
     ![The alpine theme](../assets/screenshots/theme-alpine.png){ loading=lazy }
 
-    The outdoor patch in mountain slate, with white stitches and a red-orange button.
+    Cool slate, snow white text and a coral button.
 
 === "christmas"
 
     ![The christmas theme](../assets/screenshots/theme-christmas.png){ loading=lazy }
 
-    Seasonal: fir green with a light snowfall, gold border, red button.
+    Seasonal: fir green, a thin gold edge, a deep red button.
 
 === "halloween"
 
     ![The halloween theme](../assets/screenshots/theme-halloween.png){ loading=lazy }
 
-    Seasonal: purple night with a pale moon, pumpkin orange button.
+    Seasonal: dark aubergine, a faint warm glow in the corner, a pumpkin button.
 
 === "blackfriday"
 
     ![The blackfriday theme](../assets/screenshots/theme-blackfriday.png){ loading=lazy }
 
-    Seasonal: a black sale flyer with a yellow stripe, capitals and a yellow button.
+    Seasonal: a black card with one yellow line, a yellow price and button.
 
 Only `native` follows the colors of the page; the other themes look the same on any page.
 
 | Theme | Design | Good for |
 |---|---|---|
-| `default` | Dark gradient, violet border | Any site, as an eye-catching card |
+| `default` | Graphite card, violet button | Any site, as a neutral dark card |
 | `native` | Your page's font and colors, thin frame | Blending into an article, in light or dark mode |
-| `shelf` | White board, red rail, price on a yellow tag | Deals and shopping guides |
-| `receipt` | Till receipt with a tear-off edge | Personal blogs, wish lists |
-| `blueprint` | Blue sheet with a drafting grid | Tech and DIY sites |
-| `outdoor` | Pine green patch with a stitched line | Travel and outdoor sites |
-| `terminal` | Green phosphor on a black screen | Development and sysadmin blogs |
-| `magazine` | Cream paper, serif type, printed rules | Long reads and editorial sites |
-| `pastel` | Pale gradient, round corners | Lifestyle, family and craft sites |
-| `neon` | Pink glow on a purple night | Gaming and entertainment sites |
-| `denim` | Outdoor patch in indigo denim | DIY, workwear and fashion sites |
-| `leather` | Outdoor patch in tan leather | Craft, travel and accessories sites |
-| `canvas` | Light outdoor patch in sand canvas | Light pages: garden, home and nature sites |
-| `alpine` | Outdoor patch in mountain slate | Sport, ski and mountain sites |
-| `christmas` | Fir green, snowfall, gold and red | The weeks before Christmas |
-| `halloween` | Purple night, moon glow, pumpkin orange | Late October |
-| `blackfriday` | Black flyer, yellow stripe and button | Black Friday and Cyber Monday |
+| `shelf` | White board, thin red rail, price on a flat yellow tag | Deals and shopping guides |
+| `receipt` | Thermal paper, monospace print, dashed rule | Personal blogs, wish lists |
+| `blueprint` | Navy sheet with a faint drafting grid | Tech and DIY sites |
+| `outdoor` | Deep pine, cream text, amber button | Travel and outdoor sites |
+| `terminal` | Green on near black, prompt before the title | Development and sysadmin blogs |
+| `magazine` | Off-white paper, serif titles, printed rules | Long reads and editorial sites |
+| `pastel` | Pale lilac tint, round corners, plum button | Lifestyle, family and craft sites |
+| `neon` | Deep indigo, thin magenta edge, cyan price | Gaming and entertainment sites |
+| `denim` | Indigo twill, copper button | DIY, workwear and fashion sites |
+| `leather` | Dark saddle brown, serif titles, tan button | Craft, travel and accessories sites |
+| `canvas` | Light sand card, pine text and button | Light pages: garden, home and nature sites |
+| `alpine` | Cool slate, coral button | Sport, ski and mountain sites |
+| `christmas` | Fir green, thin gold edge, red button | The weeks before Christmas |
+| `halloween` | Dark aubergine, faint warm glow, pumpkin button | Late October |
+| `blackfriday` | Black card, one yellow line, yellow price and button | Black Friday and Cyber Monday |
 
 Set the default of the server with [`Server.theme`](../installation/configuration.md#server)
 (`SERVER_THEME`). An invalid name stops the server at startup, and browsers and CDNs
@@ -289,7 +289,7 @@ The markup of a card is an HTML template, `src/widgets/templates/<name>.html`, i
 
 | Template | Look |
 |---|---|
-| `default` | The card above: image, title, price, button and the *#Amazon* ribbon |
+| `default` | The card above: image, title, price, button and the *#Amazon* label |
 | `compact` | One line for narrow columns and lists: a small image beside the title and the price |
 
 A card chooses its template, over the one of the site:
