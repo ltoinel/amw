@@ -264,6 +264,19 @@ describe('Recommender', () => {
     expect(mockCreate).toHaveBeenCalledTimes(2);
   });
 
+  it('reports each call that Claude does not answer, and only those', async () => {
+    const onFailure = jest.fn();
+    const service = new Recommender(redis, { allowedHosts: ['www.geeek.org'], dailyLimit: 10, marketplace: 'www.amazon.fr' },
+      { messages: { create: mockCreate } as never, fetchPage: mockFetchPage, onFailure });
+    const error = new Error('overloaded');
+    mockCreate.mockRejectedValueOnce(error);
+    await expect(service.recommend(HASH, PAGE)).rejects.toThrow('the Claude API failed');
+    expect(onFailure).toHaveBeenCalledWith(error);
+
+    await service.recommend(HASH, PAGE);
+    expect(onFailure).toHaveBeenCalledTimes(1);
+  });
+
   it('bounds the downloads that forged URLs of missing pages can cause, without using the Claude budget', async () => {
     mockFetchPage.mockImplementation(async () => htmlPage('Not found', 404));
     const service = recommender({ dailyLimit: 1 });

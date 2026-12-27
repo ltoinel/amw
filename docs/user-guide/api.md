@@ -229,12 +229,16 @@ restrict it to your Prometheus network, for example at the
 | `amw_amazon_request_duration_seconds` | `operation` (`getItems`, `searchItems`), `outcome` (`found`, `not_found`, `error`) | Amazon Creators API latency; the `_count` series with `outcome="error"` counts failures |
 | `amw_cache_lookups_total` | `result` (`hit`, `miss`, `error`) | Redis product cache lookups |
 | `amw_rate_limit_rejections_total` | `route` | Requests rejected with HTTP 429 |
+| `amw_claude_requests_total` | `feature` (`recommendation`, `insights`), `outcome` (`success`, `error`) | Claude API calls; an `error` got no answer (credits, key, outage, timeout) |
+| `amw_redis_up` | | `1` when the Redis connection is ready, `0` otherwise; absent when Redis is disabled |
+| `amw_amazon_circuit_open` | | `1` while Amazon calls are suspended after repeated failures (`Amazon.breakerThreshold`) |
 | `amw_process_*`, `amw_nodejs_*` | | Node.js process metrics |
 
 Example Prometheus queries: cache hit ratio
 `sum(rate(amw_cache_lookups_total{result="hit"}[5m])) / sum(rate(amw_cache_lookups_total[5m]))`;
 Amazon p95 latency
 `histogram_quantile(0.95, sum by (le) (rate(amw_amazon_request_duration_seconds_bucket[5m])))`.
+Ready-made alerts are in [Monitoring & backup](../installation/operations.md#alerts).
 
 ## Other routes
 

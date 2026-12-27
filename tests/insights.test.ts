@@ -189,3 +189,16 @@ describe('Insights usage', () => {
     })]);
   });
 });
+
+describe('Insights outage', () => {
+  it('records the failed call and rethrows it', async () => {
+    const stats = new Stats(createFakeRedis());
+    const { insights, create } = setup(stats);
+    create.mockRejectedValueOnce(new Error('Connection error.'));
+
+    await expect(insights.report(7)).rejects.toThrow('Connection error.');
+    await new Promise(resolve => setImmediate(resolve));
+
+    expect(await stats.getLlmFailures()).toEqual([expect.objectContaining({ feature: 'insights', message: 'Connection error.' })]);
+  });
+});

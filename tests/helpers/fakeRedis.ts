@@ -77,6 +77,10 @@ export class FakeRedis {
     return 1;
   }
 
+  hsetnx(key: string, field: string, value: string): number {
+    return this.hget(key, field) === null ? this.hset(key, field, value) : 0;
+  }
+
   hget(key: string, field: string): string | null {
     const value = this.hgetall(key)[field];
     return value === undefined ? null : value;
@@ -200,6 +204,7 @@ class FakeChain {
   hincrby(key: string, field: string, increment: number) { return this.queue(() => this.redis.hincrby(key, field, increment)); }
   hgetall(key: string) { return this.queue(() => this.redis.hgetall(key)); }
   hset(key: string, field: string, value: string) { return this.queue(() => this.redis.hset(key, field, value)); }
+  hsetnx(key: string, field: string, value: string) { return this.queue(() => this.redis.hsetnx(key, field, value)); }
   hget(key: string, field: string) { return this.queue(() => this.redis.hget(key, field)); }
   get(key: string) { return this.queue(() => this.redis.getString(key)); }
   set(key: string, value: string, mode?: string) { return this.queue(() => this.redis.setString(key, value, mode)); }

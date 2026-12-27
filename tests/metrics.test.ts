@@ -80,6 +80,32 @@ describe('Metrics', () => {
     expect(output).toContain('amw_cache_lookups_total{result="miss"} 1');
   });
 
+  it('exposes the Claude calls from 0, so that the first failure is an increase', async () => {
+    const metrics = new Metrics();
+    expect(await metrics.registry.metrics()).toContain('amw_claude_requests_total{feature="recommendation",outcome="error"} 0');
+
+    metrics.recordClaudeCall('recommendation', 'error');
+    const output = await metrics.registry.metrics();
+    expect(output).toContain('amw_claude_requests_total{feature="recommendation",outcome="error"} 1');
+    expect(output).toContain('amw_claude_requests_total{feature="insights",outcome="error"} 0');
+  });
+
+  it('reads the state of Redis and of the Amazon circuit at each scrape', async () => {
+    const metrics = new Metrics();
+    let up = true;
+    metrics.enableStateMetrics({ redisUp: () => up, amazonCircuitOpen: () => !up });
+    expect(await metrics.registry.metrics()).toMatch(/amw_redis_up 1\n[^]*amw_amazon_circuit_open 0\n/);
+
+    up = false;
+    expect(await metrics.registry.metrics()).toMatch(/amw_redis_up 0\n[^]*amw_amazon_circuit_open 1\n/);
+  });
+
+  it('has no Redis gauge when Redis is disabled: a permanent 0 would raise an alert', async () => {
+    const metrics = new Metrics();
+    metrics.enableStateMetrics({ amazonCircuitOpen: () => false });
+    expect(await metrics.registry.metrics()).not.toContain('amw_redis_up');
+  });
+
   it('adds process metrics only once enabled', async () => {
     const metrics = new Metrics();
     expect(await metrics.registry.metrics()).not.toContain('amw_process_cpu_seconds_total');

@@ -657,6 +657,52 @@ describe('Stats Claude API usage', () => {
   });
 });
 
+describe('Stats Claude API failures', () => {
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+  const creditError = Object.assign(new Error('400 {"type":"error"}'), {
+    status: 400, error: { type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low' } }
+  });
+
+  test('keeps the start, the last date, the count and the cause until a call succeeds', async () => {
+    let now = new Date('2026-11-28T10:00:00Z');
+    const redis = createFakeRedis();
+    const stats = new Stats(redis, () => now);
+    expect(await stats.getLlmFailures()).toEqual([]);
+
+    stats.recordLlmFailure('recommendation', new Error('Request timed out.'));
+    await flush();
+    now = new Date('2026-11-29T10:00:00Z');
+    stats.recordLlmFailure('recommendation', creditError);
+    await flush();
+
+    expect(await stats.getLlmFailures()).toEqual([{
+      feature: 'recommendation', since: '2026-11-28T10:00:00.000Z', lastFailure: '2026-11-29T10:00:00.000Z',
+      count: 2, message: 'HTTP 400: Your credit balance is too low'
+    }]);
+    expect(await redis.ttl('amw:stats:llm-failure:recommendation')).toBe(2 * 24 * 3600);
+
+    // The success of another feature says nothing about this one
+    stats.recordLlmUsage('insights', 'claude-opus-5-5', { input_tokens: 1, output_tokens: 1 });
+    await flush();
+    expect(await stats.getLlmFailures()).toHaveLength(1);
+
+    stats.recordLlmUsage('recommendation', 'claude-haiku-5-5', { input_tokens: 1, output_tokens: 1 });
+    await flush();
+    expect(await stats.getLlmFailures()).toEqual([]);
+  });
+
+  test('bounds the message, whatever was thrown', async () => {
+    const stats = new Stats(createFakeRedis());
+    stats.recordLlmFailure('insights', 'x'.repeat(5000));
+    await flush();
+    expect((await stats.getLlmFailures())[0].message).toHaveLength(200);
+  });
+
+  test('records nothing and never throws without Redis', () => {
+    expect(() => new Stats().recordLlmFailure('insights', new Error('down'))).not.toThrow();
+  });
+});
+
 // The totals of each group, without the figures per day
 const totals = <T extends { daily: unknown }>(rows: T[]) => rows.map(({ daily: _daily, ...rest }) => rest);
 

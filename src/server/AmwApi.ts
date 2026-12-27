@@ -190,7 +190,8 @@ class AmwApi {
     this.deals = new TtlLruCache<Deal[]>(MAX_STUFFING_SITES + 1, AmwApi.DEALS_TTL * 1000, () => Date.now());
     this.recommender = recommender ?? (settings.recommendation.enabled && cache
       ? new Recommender(cache, { ...settings.recommendation, allowedHosts: () => this.sites.recommendationHosts, dailyLimit: () => this.tunables.effective.dailyLimit, marketplace: settings.amazon.marketplace }, {
-        onUsage: (model, usage) => stats?.recordLlmUsage('recommendation', model, usage)
+        onUsage: (model, usage) => stats?.recordLlmUsage('recommendation', model, usage),
+        onFailure: error => stats?.recordLlmFailure('recommendation', error)
       })
       : undefined);
     this.ttl = settings.redis.expire;
@@ -204,6 +205,11 @@ class AmwApi {
     this.memoryNotFound = new TtlLruCache<true>(AmwApi.MEMORY_NOT_FOUND_ENTRIES, this.notFoundTtl * 1000);
 
     this.log.info("AmwApi initialized successfully");
+  }
+
+  /** Whether Amazon calls are suspended after repeated failures, for the metrics. */
+  public get amazonCircuitOpen(): boolean {
+    return this.breaker.state !== 'closed';
   }
 
   /**

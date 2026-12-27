@@ -9,6 +9,17 @@ export interface Status {
   message?: string;
   retentionDays: number;
   version?: { release: string; revision: string | null; buildDate: string | null };
+  // The AI features whose last call to Claude failed; older servers do not send it
+  aiFailures?: AiFailure[];
+}
+
+// The message is the answer of the Claude API: text only
+export interface AiFailure {
+  feature: 'recommendation' | 'insights';
+  since: string;
+  lastFailure: string;
+  count: number;
+  message: string;
 }
 
 export interface DailyStats {

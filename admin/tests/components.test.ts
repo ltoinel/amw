@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import LoginView from '../src/components/LoginView.vue';
+import AiFailures from '../src/components/AiFailures.vue';
 import DashboardView from '../src/components/DashboardView.vue';
 import TopProducts from '../src/components/TopProducts.vue';
 import NotFoundTable from '../src/components/NotFoundTable.vue';
@@ -61,6 +62,35 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe('AiFailures', () => {
+  const failure = { feature: 'recommendation' as const, since: '2026-11-28T10:00:00Z', lastFailure: '2026-12-27T10:00:00Z', count: 42, message: 'HTTP 400: <b>credit</b> balance too low' };
+
+  test('says which feature fails, since when and why, as text only', () => {
+    const wrapper = mount(AiFailures, { props: { failures: [failure] } });
+
+    expect(wrapper.attributes('role')).toBe('alert');
+    expect(wrapper.text()).toContain('AI recommendations: failing since');
+    expect(wrapper.text()).toContain('42 calls');
+    expect(wrapper.text()).toContain('<b>credit</b> balance too low');
+    expect(wrapper.find('b').exists()).toBe(false);
+  });
+
+  test('appears above the views, and goes away on a refresh once Claude answers', async () => {
+    let aiFailures: unknown[] = [failure];
+    vi.stubGlobal('fetch', vi.fn((url: string) => (new URL(url).pathname.endsWith('/status')
+      ? jsonResponse(200, { stats: false, retentionDays: 90, aiFailures })
+      : jsonResponse(200, { sites: [], saved: true }))));
+    const wrapper = mount(DashboardView);
+    await flushPromises();
+    expect(wrapper.findComponent(AiFailures).exists()).toBe(true);
+
+    aiFailures = [];
+    await wrapper.find('button[aria-label=Refresh]').trigger('click');
+    await flushPromises();
+    expect(wrapper.findComponent(AiFailures).exists()).toBe(false);
+  });
 });
 
 describe('LoginView', () => {

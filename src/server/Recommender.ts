@@ -44,6 +44,8 @@ interface RecommenderDependencies {
   fetchPage?: FetchPage;
   /** Told about the tokens of each call, for the cost estimate of the portal. */
   onUsage?: (model: string, usage: { input_tokens: number; output_tokens: number }) => void;
+  /** Told about each call the Claude API failed to answer, so that the portal can report an outage. */
+  onFailure?: (error: unknown) => void;
 }
 
 interface Recommendation {
@@ -167,6 +169,7 @@ class Recommender {
   private readonly now: () => Date;
   private readonly fetchPage: FetchPage;
   private readonly onUsage: NonNullable<RecommenderDependencies['onUsage']>;
+  private readonly onFailure: NonNullable<RecommenderDependencies['onFailure']>;
   // Concurrent visitors of a new page share one fetch and one paid call
   private readonly coalescer = new RequestCoalescer<Suggestion[]>();
 
@@ -179,6 +182,7 @@ class Recommender {
     this.now = dependencies.now ?? (() => new Date());
     this.fetchPage = dependencies.fetchPage ?? ((url, init) => fetch(url, init));
     this.onUsage = dependencies.onUsage ?? (() => undefined);
+    this.onFailure = dependencies.onFailure ?? (() => undefined);
   }
 
   /**
@@ -359,6 +363,7 @@ class Recommender {
       message = await this.createMessage(describePage(page, url, count));
     } catch (error) {
       this.log.error('The Claude API failed:', error);
+      this.onFailure(error);
       throw new RecommendationError('unavailable', 'Recommendations are unavailable: the Claude API failed');
     }
 

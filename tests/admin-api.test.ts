@@ -736,6 +736,32 @@ describe('AdminApi Claude API usage', () => {
   });
 });
 
+describe('AdminApi Claude API failures', () => {
+  const status = async (app: Parameters<typeof request>[0]) =>
+    request(app).get('/amw/admin/api/status').set('Authorization', `Bearer ${await login(app as never)}`);
+
+  test('reports the outage in the status', async () => {
+    const stats = new Stats(createFakeRedis());
+    stats.recordLlmFailure('recommendation', new Error('Connection error.'));
+    await new Promise(resolve => setImmediate(resolve));
+
+    const res = await status(buildApp(stats).app);
+
+    expect(res.status).toBe(200);
+    expect(res.body.aiFailures).toEqual([expect.objectContaining({ feature: 'recommendation', count: 1, message: 'Connection error.' })]);
+  });
+
+  test('still answers when Redis is disabled or fails', async () => {
+    expect((await status(buildApp(new Stats()).app)).body.aiFailures).toEqual([]);
+
+    const failing = new Stats(createFakeRedis());
+    jest.spyOn(failing, 'getLlmFailures').mockRejectedValue(new Error('down'));
+    const res = await status(buildApp(failing).app);
+    expect(res.status).toBe(200);
+    expect(res.body.aiFailures).toEqual([]);
+  });
+});
+
 describe('AdminApi settings', () => {
   const sections = [{ title: 'Server', entries: [{ key: 'Server.port', env: 'SERVER_PORT', description: 'TCP port.', value: 8080 }] }];
 

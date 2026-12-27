@@ -160,20 +160,7 @@ class Insights {
 
   private async generate(days: number, site?: string): Promise<InsightsReport> {
     const statistics = await this.collect(days, site);
-    const message = await this.messages.create({
-      model: Insights.MODEL,
-      max_tokens: 16000,
-      // A declined request is retried server-side on the model Anthropic recommends
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      output_config: { effort: 'medium', format: REPORT_FORMAT },
-      system: SYSTEM_PROMPT,
-      messages: [{
-        role: 'user',
-        // The host is checked by the caller (a plain host name): it cannot carry instructions
-        content: `Statistics of the last ${days} days (UTC)${site ? ` of the site ${site}` : ''}, as JSON:\n<statistics>\n${JSON.stringify(statistics)}\n</statistics>`,
-      }],
-    });
+    const message = await this.createMessage(statistics, days, site);
 
     this.stats.recordLlmUsage('insights', message.model, message.usage);
 
@@ -208,6 +195,28 @@ class Insights {
       .catch(error => this.log.warn('Failed to store the insights:', error));
     this.log.info(`Insights generated for ${days} days${site ? ` of ${site}` : ''} by ${message.model} (${message.usage.input_tokens} input, ${message.usage.output_tokens} output tokens)`);
     return report;
+  }
+
+  private async createMessage(statistics: unknown, days: number, site?: string) {
+    try {
+      return await this.messages.create({
+        model: Insights.MODEL,
+        max_tokens: 16000,
+        // A declined request is retried server-side on the model Anthropic recommends
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        output_config: { effort: 'medium', format: REPORT_FORMAT },
+        system: SYSTEM_PROMPT,
+        messages: [{
+          role: 'user',
+          // The host is checked by the caller (a plain host name): it cannot carry instructions
+          content: `Statistics of the last ${days} days (UTC)${site ? ` of the site ${site}` : ''}, as JSON:\n<statistics>\n${JSON.stringify(statistics)}\n</statistics>`,
+        }],
+      });
+    } catch (error) {
+      this.stats.recordLlmFailure('insights', error);
+      throw error;
+    }
   }
 
   /**
