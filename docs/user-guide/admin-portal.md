@@ -229,7 +229,8 @@ All the data below is fictitious.
     setup, AMW proxied under the same origin as your site (see
     [Reverse proxy](../installation/reverse-proxy.md)), gets the full page path;
     otherwise set a less strict `Referrer-Policy` on your site, such as
-    `no-referrer-when-downgrade`.
+    `no-referrer-when-downgrade`. **Firefox and Safari ignore it** between two different sites
+    and still send the origin only.
 
 The `Referer` is sent by the client and can be forged: every set is bounded (1,000
 pages and 1,000 products per day, 500 products to replace, 20 pages per missing
