@@ -259,9 +259,27 @@ describe('Recommender', () => {
     mockCreate.mockRejectedValue(new Error('overloaded'));
     const service = recommender({ dailyLimit: 2 });
     expect(await failure(service.recommend(HASH, PAGE))).toBe('unavailable');
+    now = new Date(now.getTime() + 61 * 1000);
     expect(await failure(service.recommend(HASH, PAGE))).toBe('unavailable');
+    now = new Date(now.getTime() + 61 * 1000);
     expect(await failure(service.recommend(HASH, PAGE))).toBe('limit');
     expect(mockCreate).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits a minute after a failure of the Claude API, without reading pages nor using the limit', async () => {
+    mockCreate.mockRejectedValueOnce(new Error('overloaded'));
+    const service = recommender({ dailyLimit: 2 });
+    expect(await failure(service.recommend(HASH, PAGE))).toBe('unavailable');
+    // Other pages wait too: the API is down for all of them
+    expect(await failure(recommendPage(service, 'autre/'))).toBe('unavailable');
+    expect(await failure(service.recommend(HASH, PAGE))).toBe('unavailable');
+    expect(mockFetchPage).toHaveBeenCalledTimes(1);
+    expect(mockCreate).toHaveBeenCalledTimes(1);
+
+    now = new Date(now.getTime() + 61 * 1000);
+    mockCreate.mockResolvedValue(recommends('panneau solaire 200W'));
+    // The second call of the limit is still there
+    expect(await service.recommend(HASH, PAGE)).toBe('panneau solaire 200W');
   });
 
   it('bounds the downloads that forged URLs of missing pages can cause, without using the Claude budget', async () => {
@@ -733,10 +751,19 @@ describe('GET /product?page= through the server', () => {
       expect(replaced.body.asin).toBe('B0GEEEK001');
       expect(replaced.headers['cache-control']).toBe('public, max-age=300');
 
+      // Claude is not asked again within the minute that follows its failure
       mockCreate.mockResolvedValue(recommends('panneau solaire'));
-      const recovered = await request(app).get(url).set('Referer', PAGE);
-      expect(recovered.status).toBe(200);
-      expect(mockSearchItems).toHaveBeenCalled();
+      expect((await request(app).get(url).set('Referer', PAGE)).body.asin).toBe('B0GEEEK001');
+      expect(mockCreate).toHaveBeenCalledTimes(1);
+
+      const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 61 * 1000);
+      try {
+        const recovered = await request(app).get(url).set('Referer', PAGE);
+        expect(recovered.status).toBe(200);
+        expect(mockSearchItems).toHaveBeenCalled();
+      } finally {
+        clock.mockRestore();
+      }
     });
 
     it('does not replace a refused recommendation, nor a failed one when the fallback is off', async () => {
@@ -1284,6 +1311,25 @@ describe('GET /product?page= through the server', () => {
     const res = await request(app).get(`/amw/product?page=${md5(other)}&replacement=1`).set('Referer', other);
     expect(res.status).toBe(404);
     expect(mockCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it('goes through the fallback products once for a replacement', async () => {
+    process.env.AMW_ADMIN_PASSWORD = 'correct horse battery';
+    const app = createApp({ ...enabled, 'Admin.enabled': true });
+    delete process.env.AMW_ADMIN_PASSWORD;
+    const { body: { token } } = await request(app).post('/amw/admin/api/login').send({ password: 'correct horse battery' });
+    const saved = await request(app).put('/amw/admin/api/stuffing').set('Authorization', `Bearer ${token}`)
+      .send({ count: 1, mode: 'recommendation', containerId: 'main-content', products: ['B0GONE0001'] });
+    expect(saved.status).toBe(200);
+    mockCreate.mockResolvedValue(answer({ products: [] }));
+    mockGetItems.mockReset().mockResolvedValue({ itemsResult: { items: [] } });
+
+    const res = await request(app).get(`${url}&replacement=1`).set('Referer', PAGE);
+    expect(res.status).toBe(404);
+    await new Promise(resolve => setTimeout(resolve, 20));
+
+    const missing = await request(app).get('/amw/admin/api/stats/notfound').set('Authorization', `Bearer ${token}`);
+    expect(missing.body.map(({ value, count }: { value: string; count: number }) => [value, count])).toEqual([['B0GONE0001', 1]]);
   });
 
   it('answers an uncached 503 with Retry-After when the page fails while it is read', async () => {
